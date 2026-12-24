@@ -39,7 +39,7 @@
   #tip{text-align:center;font-size:13px;color:#c7d4ff;padding:2px 16px 4px;min-height:22px}
   #boardWrap{flex:1;position:relative;min-height:0}
   #board{position:absolute;inset:0;width:100%;height:100%;display:block}
-  #fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:4}
+  #fx{position:fixed;inset:0;width:100vw;height:100dvh;display:block;pointer-events:none;z-index:4}
   #bar{display:flex;gap:10px;padding:8px 14px calc(12px + env(safe-area-inset-bottom))}
   .btn{flex:1;background:#1b2a63;color:#eef2ff;border:1px solid #35489c;border-radius:14px;padding:12px 0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
   .btn:active{transform:scale(.93);background:#24377e;box-shadow:0 0 18px rgba(76,201,240,.45)}
@@ -461,7 +461,7 @@ function genLevel(lv,seedSalt,cfgOverride){
           if(!opts.length){good=false;break;}
           /* 偏好转弯，缠绕感更强 */
           let pool=opts;
-          if(lastDir&&rng()<0.72){const turns=opts.filter(d=>d[0]!==lastDir[0]||d[1]!==lastDir[1]);if(turns.length)pool=turns;}
+          if(lastDir&&rng()<(cfg.turn||0.72)){const turns=opts.filter(d=>d[0]!==lastDir[0]||d[1]!==lastDir[1]);if(turns.length)pool=turns;}
           const d=pool[Math.floor(rng()*pool.length)];
           x+=d[0];y+=d[1];lastDir=d;cells.push([x,y]);seen.add(x+","+y);
         }
@@ -475,14 +475,15 @@ function genLevel(lv,seedSalt,cfgOverride){
     /* 双向轨：挑最后几条 */
     for(let k=0;k<cfg.bi;k++)tracks[cfg.n-1-k].bi=true;
     /* 枢纽星：挑中间几条，抽走后旋转相邻光轨方向 */
-    for(let k=0;k<(cfg.hub||0);k++){const t=tracks[Math.floor(cfg.n/2)+k];if(t&&!t.bi)t.hub=true;}
+    {let placedHub=0;for(let k=0;k<cfg.n&&placedHub<(cfg.hub||0);k++){
+      const t=tracks[(Math.floor(cfg.n/2)+k)%cfg.n];if(t&&!t.bi&&!t.hub){t.hub=true;placedHub++;}}}
+    const alive=new Set(tracks.map(t=>t.id));
+    const free0=tracks.filter(t=>!isBlocked(tracks,alive,t,"head")||(t.bi&&!isBlocked(tracks,alive,t,"tail"))).length;
+    const maxFree=cfg.maxFree||(cfgOverride?3:lv===1?3:lv===2?4:lv===3?4:3); /* 中后期同时可抽≤3，决策更密 */
+    if(free0<1||free0>maxFree)continue;
     const sol=solve(tracks);
     if(!sol)continue;
     if(cfg.hub&&!allStatesSafe(tracks))continue;
-    const alive=new Set(tracks.map(t=>t.id));
-    const free0=tracks.filter(t=>!isBlocked(tracks,alive,t,"head")||(t.bi&&!isBlocked(tracks,alive,t,"tail"))).length;
-    const maxFree=cfgOverride?3:lv===1?3:lv===2?4:lv===3?4:3; /* 中后期同时可抽≤3，决策更密 */
-    if(free0<1||free0>maxFree)continue;
     /* 按解法顺序配色：保留同色连锁机会，但限制单色占比、保证至少3种颜色 */
     for(let colorTry=0;colorTry<60;colorTry++){
       const counts=[0,0,0,0,0,0];let prev=-1;
@@ -519,9 +520,22 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
     g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol||0.18,t0+0.015);
     g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
     o.connect(g);g.connect(this.master);o.start(t0);o.stop(t0+dur+0.05); },
+  whoosh(dur,vol){ if(!save.sound||!this.ensure())return;
+    const t0=this.ctx.currentTime,len=Math.max(0.12,dur||0.7);
+    const buf=this.ctx.createBuffer(1,this.ctx.sampleRate*len,this.ctx.sampleRate);
+    const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+    const src=this.ctx.createBufferSource();src.buffer=buf;
+    const f=this.ctx.createBiquadFilter();f.type="bandpass";f.Q.value=1.1;
+    f.frequency.setValueAtTime(500,t0);f.frequency.exponentialRampToValueAtTime(2600,t0+len*0.75);
+    const g=this.ctx.createGain();g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(vol||0.07,t0+len*0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+len);
+    src.connect(f);f.connect(g);g.connect(this.master);src.start(t0); },
   play(name,opt){ this.events.push(name); if(!save.sound)return; this.resume();
     const combo=(opt&&opt.combo)||1;
-    if(name==="pull"){const base=520+Math.min(combo,8)*60;this.tone(base,0.36,"sine",0.16,base*1.9);}
+    if(name==="pull"){const base=520+Math.min(combo,8)*60;
+      this.tone(base,Math.max(0.4,(opt&&opt.dur||700)/1000*0.85),"sine",0.15,base*1.9);
+      this.whoosh((opt&&opt.dur||700)/1000,0.06+Math.min(combo,6)*0.008);}
     else if(name==="star")this.tone(1318,0.35,"sine",0.12,null,0.16);
     else if(name==="wrong"){this.tone(160,0.18,"triangle",0.2,90);}
     else if(name==="click")this.tone(880,0.07,"sine",0.08);
@@ -530,7 +544,8 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
     else if(name==="chain")[784,988,1175,1568].forEach((f,i)=>this.tone(f,0.32,"sine",0.1,null,i*0.06));
     else if(name==="last"){this.tone(659,0.5,"sine",0.13,988);this.tone(1318,0.6,"sine",0.09,null,0.18);}
     else if(name==="heart"){this.tone(58,0.16,"sine",0.22,44);this.tone(52,0.14,"sine",0.16,40,0.19);}
-    else if(name==="exit"){this.tone(980,0.22,"sine",0.09,320);this.tone(1568,0.18,"sine",0.05,2400,0.03);}
+    else if(name==="exit"){const b=880+Math.min(combo,8)*70;this.tone(b,0.26,"sine",0.09,b*0.34);this.tone(b*1.6,0.2,"sine",0.05,b*2.45,0.03);this.whoosh(0.28,0.045);}
+    else if(name==="tick")this.tone(1180,0.06,"sine",0.07);
     else if(name==="ach")[1046,1318,1568].forEach((f,i)=>this.tone(f,0.45,"sine",0.11,null,i*0.09));
   },
   pad(on){ if(on&&save.sound){ if(!this.ensure()||this.padNodes)return; this.resume();
@@ -566,7 +581,16 @@ const bgStars=[];{const r=mulberry32(42);for(let i=0;i<140;i++)bgStars.push({x:r
 
 function startLevel(lv,opts){
   opts=opts||{};
-  const gen=genLevel(lv,opts.seedSalt||0,opts.cfg);
+  let gen=genLevel(lv,opts.seedSalt||0,opts.cfg);
+  if(!gen&&opts.cfg){ /* 兜底: 确定性换种子重试并逐步放宽, 所有人同序列, 永不空棋盘死局 */
+    for(let k=1;k<=10&&!gen;k++){
+      const cfg2=Object.assign({},opts.cfg);
+      if(k>=4)cfg2.maxFree=(cfg2.maxFree||3)+1;
+      if(k>=7){cfg2.hub=Math.max(0,(cfg2.hub||0)-1);cfg2.maxL=Math.max(cfg2.minL,cfg2.maxL-1);}
+      gen=genLevel(lv,(opts.seedSalt||0)+k*104729,cfg2);
+      if(gen)opts.cfg=cfg2;
+    }
+  }
   if(!gen){$("tip").textContent="关卡生成失败，请重试";return;}
   G.level=lv;G.mode=opts.mode||"level";G.constIdx=(opts.constIdx!=null?opts.constIdx:lv-1);G.cfg=gen.cfg;G.tracks=gen.tracks;G.solution=gen.solution;G.free0=gen.free0;
   G.alive=new Set(gen.tracks.map(t=>t.id));
@@ -576,7 +600,7 @@ function startLevel(lv,opts){
   G.penalty=G.mode!=="level"||lv>3;G.durability=carry.durability!=null?carry.durability:3;
   G.elapsed=carry.elapsed||0;G.paused=false;G.over=false;
   G.endlessLimit=opts.timeLimit||0;G.endlessTimeLeft=G.endlessLimit;
-  G.roundsCleared=carry.roundsCleared||0;G.eoEntry=null;
+  G.roundsCleared=carry.roundsCleared||0;G.retry=carry.retry||0;G.eoEntry=null;
   G.anims=[];G.particles=[];G.floaters=[];G.ripples=[];G.shake=null;G.screenShake=null;G.flash={};
   G.hintId=-1;G.removed=0;G.continueUsed=false;G.blockerId=-1;G.displayScore=G.score;G.litFrom=0;G.litTo=0;G.litT0=0;G.pendingDead=false;
   G.runId++;
@@ -600,7 +624,9 @@ function updateHUD(){
   else{d.textContent="●".repeat(Math.max(0,G.durability))+"○".repeat(Math.max(0,3-G.durability));d.classList.toggle("off",G.durability<=0);}
   $("durLabel").textContent=G.mode==="endless"?"命":"耐久";
   if(G.mode==="endless"){$("timer").textContent=Math.max(0,Math.ceil(G.endlessTimeLeft))+"s";
-    $("timer").style.color=G.endlessTimeLeft<=10?"#ff5d7d":"";}
+    const tm=$("timer");tm.style.color=G.endlessTimeLeft<=10?"#ff5d7d":"";
+    tm.style.transform=G.endlessTimeLeft<=10?"scale("+(1+0.16*Math.abs(Math.sin(performance.now()/160)))+")":"";
+    tm.style.display="inline-block";}
   else{$("timer").textContent=fmtTime(G.elapsed);$("timer").style.color="";}
 }
 function showCombo(txt){const c=$("combo");c.textContent=txt;
@@ -704,13 +730,12 @@ function refreshAlbum(){
 /* ============ 渲染 ============ */
 function resize(){
   const wrap=$("boardWrap"),r=wrap.getBoundingClientRect();
-  view.dpr=Math.min(window.devicePixelRatio||1,2.5);
+  view.dpr=Math.min(window.devicePixelRatio||1,2);
   view.w=r.width;view.h=r.height;
   board.width=Math.round(r.width*view.dpr);board.height=Math.round(r.height*view.dpr);
-  const appR=$("app").getBoundingClientRect();
-  view.appW=appR.width;view.appH=appR.height;
-  view.fxOffX=r.left-appR.left;view.fxOffY=r.top-appR.top;
-  fx.width=Math.round(appR.width*view.dpr);fx.height=Math.round(appR.height*view.dpr);
+  view.appW=window.innerWidth;view.appH=window.innerHeight;
+  view.fxOffX=r.left;view.fxOffY=r.top;
+  fx.width=Math.round(view.appW*view.dpr);fx.height=Math.round(view.appH*view.dpr);
   if(G.cfg){
     const topStrip=52;
     view.cell=Math.min((r.width-28)/G.cfg.cols,(r.height-topStrip-16)/G.cfg.rows);
@@ -742,9 +767,9 @@ function samplePath(g,d){
   return[g.pts[i-1][0]+(g.pts[i][0]-g.pts[i-1][0])*f,
          g.pts[i-1][1]+(g.pts[i][1]-g.pts[i-1][1])*f];
 }
-const easePull=p=>p*(0.78+0.22*p*p); /* 起步即响应、出界段加速冲出，尾巴不爬行 */
+const easePull=p=>p*(1.05-0.55*p+0.5*p*p); /* 起步即响应、中段贴轨过弯、尾段加速甩出；总时长700-1000ms全程看得清 */
 function exitShiftFor(g){ /* 尾巴完全离开可见画面所需的弧长位移 */
-  const head=g.pts[g.pts.length-1],m=view.cell*1.1;
+  const head=g.pts[g.pts.length-1],m=view.cell*0.35; /* 过冲小: 尾巴离屏即动画结束, 不留不可见空转段 */
   const minX=-view.fxOffX-m,maxX=view.appW-view.fxOffX+m;
   const minY=-view.fxOffY-m,maxY=view.appH-view.fxOffY+m;
   let dist=0;
@@ -772,14 +797,14 @@ function ropePoint(g,d,shift,ropeP,ropeOff){
   const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
   const envelope=Math.sin(rel*Math.PI);          /* 两端锚定，中段最活 */
   const wave=Math.sin(shift/view.cell*2.4-rel*7.5)*envelope;
-  let off=wave*Math.min(3.4,view.cell*0.075);
+  let off=wave*Math.min(3.9,view.cell*0.086);
   if(ropeOff){ /* verlet 弹簧平滑后的滞后偏移（见 updateRope） */
     const fi=rel*(ropeOff.length-1),i0=Math.floor(fi),f=fi-i0;
     off=ropeOff[i0]*(1-f)+ropeOff[Math.min(ropeOff.length-1,i0+1)]*f;
   }
-  if(ropeP>0.72){                                /* 尾端甩尾回弹 */
-    const tp=(ropeP-0.72)/0.28;
-    off+=Math.sin(tp*Math.PI*2.2)*(1-rel)*(1-rel)*Math.min(4.2,view.cell*0.09)*(1-tp*0.55);
+  if(ropeP>0.64){                                /* 尾端甩尾回弹 */
+    const tp=(ropeP-0.64)/0.36;
+    off+=Math.sin(tp*Math.PI*2.2)*(1-rel)*(1-rel)*Math.min(5.6,view.cell*0.12)*(1-tp*0.45);
   }
   return[base[0]-ty*off,base[1]+tx*off];
 }
@@ -799,7 +824,7 @@ function updateRope(a,now,dtMs){
   for(let i=0;i<a.ropeOff.length;i++){
     const rel=i/(a.ropeOff.length-1);
     const target=Math.sin(shift/view.cell*2.4-rel*7.5)*Math.sin(rel*Math.PI)
-      *Math.min(3.4,view.cell*0.075);
+      *Math.min(3.9,view.cell*0.086);
     a.ropeVel[i]+=(target-a.ropeOff[i])*0.16*k;
     a.ropeVel[i]*=Math.pow(0.74,k);
     a.ropeOff[i]+=a.ropeVel[i]*k;
@@ -816,7 +841,7 @@ function drawTrack(ctx,t,now,anim){
     const r=animPts(anim,now);pts=r.pts;leadDir=anim.geom.dir;
     alpha=1; /* 不淡出：整绳游出画面才消失 */
     const age=now-anim.t0;
-    widthScale=1+0.3*Math.sin(Math.PI*Math.min(1,age/110))-0.13*r.p*r.p; /* 加速拉伸变细 */
+    widthScale=1+0.34*Math.sin(Math.PI*Math.min(1,age/130))-0.17*r.p*r.p; /* 起抽鼓胀、加速拉伸变细 */
     headPt=pts[pts.length-1];
     /* 光晕拖尾：沿路径的宽幅柔光 + 滞后残影 */
     strokePath(ctx,pts,view.cell*0.62,col,0.16*alpha);
@@ -917,6 +942,8 @@ function render(now){
   if(!G.paused&&!G.over&&G.screen==="game"){
     if(G.lastTick){const dt=(now-G.lastTick)/1000;G.elapsed+=dt;
       if(G.mode==="endless"&&G.endlessLimit>0){G.endlessTimeLeft-=dt;
+        const sec=Math.ceil(G.endlessTimeLeft);
+        if(sec<=5&&sec>0&&G.tickSec!==sec){G.tickSec=sec;AudioSys.play("tick");}
         if(G.endlessTimeLeft<=0){G.endlessTimeLeft=0;endlessLoseLife("timeout");}}}
     updateHUD();
   }
@@ -936,7 +963,7 @@ function render(now){
   neb.forEach((n,i)=>{const nx=n[0]*view.w+Math.sin(now/5200+i*2.1)*14,ny=n[1]*view.h+Math.cos(now/6400+i*1.7)*10;
     const nr=Math.max(view.w,view.h)*0.42;
     const gr=ctx.createRadialGradient(nx,ny,0,nx,ny,nr);
-    gr.addColorStop(0,"rgba("+n[2]+",0.13)");gr.addColorStop(1,"rgba("+n[2]+",0)");
+    gr.addColorStop(0,"rgba("+n[2]+",0.16)");gr.addColorStop(1,"rgba("+n[2]+",0)");
     ctx.fillStyle=gr;ctx.fillRect(0,0,view.w,view.h);});
   bgStars.forEach(s=>{ctx.globalAlpha=0.35+0.3*Math.sin(now/900+s.p);
     ctx.fillStyle="#cfe0ff";ctx.beginPath();ctx.arc(s.x*view.w,s.y*view.h,s.s,0,6.29);ctx.fill();});
@@ -944,14 +971,21 @@ function render(now){
   if(!G.cfg)return;
   /* 棋盘面板 */
   ctx.save();
-  ctx.fillStyle="#0d1738";ctx.strokeStyle="#24377e";ctx.lineWidth=1.5;
   const px=view.ox-10,py=view.oy-10,pw=view.cell*G.cfg.cols+20,ph=view.cell*G.cfg.rows+20;
+  const pg=ctx.createLinearGradient(px,py,px,py+ph);
+  pg.addColorStop(0,"#12204c");pg.addColorStop(0.55,"#0d1738");pg.addColorStop(1,"#0a1330");
+  ctx.fillStyle=pg;ctx.strokeStyle="#2c4390";ctx.lineWidth=1.5;
+  ctx.shadowColor="rgba(76,201,240,.35)";ctx.shadowBlur=18;
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(px,py,pw,ph,18);else ctx.rect(px,py,pw,ph);
-  ctx.fill();ctx.stroke();
+  ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(140,175,255,.16)";ctx.lineWidth=1;
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(px+5,py+5,pw-10,ph-10,14);else ctx.rect(px+5,py+5,pw-10,ph-10);
+  ctx.stroke();
   ctx.restore();
   /* 棋盘内星座水印：目标星座 faint 铺底，抽得越多越亮 */
-  ctx.save();ctx.globalAlpha=0.16+0.3*(G.tracks.length?G.removed/G.tracks.length:0);
+  ctx.save();ctx.globalAlpha=0.19+0.34*(G.tracks.length?G.removed/G.tracks.length:0);
   drawConstellation(ctx,CONSTELLATIONS[G.constIdx],
     {x:px+pw*0.14,y:py+ph*0.1},pw*0.72,ph*0.8,G.tracks.length?G.removed/G.tracks.length:0,false);
   ctx.restore();
@@ -982,8 +1016,8 @@ function render(now){
     drawTrack(fctx,t,now,a);
     const r=animPts(a,now),hp=r.pts[r.pts.length-1],tp=r.pts[0],dir=a.geom.dir;
     if(!a.exitFx&&(tp[0]<px||tp[0]>px+pw||tp[1]<py||tp[1]>py+ph)){ /* 尾巴出棋盘：星屑沿出界方向喷射+收尾音 */
-      a.exitFx=true;AudioSys.play("exit");
-      for(let i=0;i<16;i++){const sp=1.6+Math.random()*3.2,ang=Math.atan2(dir[1],dir[0])+(Math.random()-0.5)*1.1;
+      a.exitFx=true;AudioSys.play("exit",{combo:a.combo||1});
+      for(let i=0;i<26;i++){const sp=1.8+Math.random()*3.8,ang=Math.atan2(dir[1],dir[0])+(Math.random()-0.5)*1.15;
         G.particles.push({x:tp[0],y:tp[1],vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,
           life:0.9,col:i%3?"#ffe9a8":COLORS[t.color],r:1.6+Math.random()*2.4});}}
     if(Math.random()<0.75*(G.frameDt||16.7)/16.7){
@@ -993,15 +1027,18 @@ function render(now){
       G.particles.push({x:tp[0],y:tp[1],vx:(Math.random()-0.5)*1.1,vy:(Math.random()-0.5)*1.1,
         life:0.7,col:"#ffe9a8",r:1.4+Math.random()*1.8});}});
   /* 粒子（fx 层，出界星屑不被棋盘裁剪） */
-  if(G.particles.length>240)G.particles.splice(0,G.particles.length-240);
+  if(G.particles.length>320)G.particles.splice(0,G.particles.length-320);
   G.particles=G.particles.filter(p=>p.life>0);
   G.particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.03;p.life-=0.022;
     fctx.globalAlpha=Math.max(0,p.life);fctx.fillStyle=p.col;
+    const spd=Math.hypot(p.vx,p.vy);
+    if(spd>2.2){fctx.strokeStyle=p.col;fctx.lineWidth=Math.max(1,p.r*0.55);fctx.lineCap="round";
+      fctx.beginPath();fctx.moveTo(p.x-p.vx*3.2,p.y-p.vy*3.2);fctx.lineTo(p.x,p.y);fctx.stroke();}
     star4(fctx,p.x,p.y,p.r*2);fctx.fill();});
   fctx.globalAlpha=1;
   /* 点击波纹 */
   G.ripples=G.ripples.filter(r=>now-r.t0<420);
-  G.ripples.forEach(r=>{const p=(now-r.t0)/420;
+  G.ripples.forEach(r=>{const p=Math.max(0,(now-r.t0)/420);
     ctx.save();ctx.globalAlpha=0.55*(1-p);ctx.strokeStyle=r.col;ctx.lineWidth=2.5;
     ctx.beginPath();ctx.arc(r.x,r.y,6+p*view.cell*0.75,0,6.29);ctx.stroke();ctx.restore();});
   /* 得分飘字 */
@@ -1053,7 +1090,10 @@ function tryPull(t,end){
     if(navigator.vibrate)navigator.vibrate(35);
     if(G.penalty){G.durability--;updateHUD();
       $("tip").textContent=G.durability>0?("被"+(blocker?COLOR_NAMES[blocker.color]+"色":"前面")+"光轨挡住了，先抽闪白的那根（"+(G.mode==="endless"?"命":"耐久")+" -1）"):(G.mode==="endless"?"三条命用完了":"耐久耗尽");
-      if(G.durability<=0){const rid=G.runId;setTimeout(()=>{if(rid===G.runId){if(G.mode==="endless")endlessGameOver("点错扣掉最后一条命");else failLevel();}},420);}
+      if(G.durability<=0){const rid=G.runId;const waitAnim=()=>{if(rid!==G.runId)return;
+        if(G.anims.length){setTimeout(waitAnim,120);return;}
+        if(G.mode==="endless")endlessGameOver("点错扣掉最后一条命");else failLevel();};
+        setTimeout(waitAnim,420);}
     }else $("tip").textContent="被"+(blocker?COLOR_NAMES[blocker.color]+"色":"前面")+"光轨挡住了，先抽闪白的那根";
     return "blocked";
   }
@@ -1083,16 +1123,18 @@ function tryPull(t,end){
     if(navigator.vibrate)navigator.vibrate([30,40,30]);}
   else if(G.alive.size===3)$("tip").textContent="只剩 3 根，星座就要亮了！";
   else if(G.alive.size===2)$("tip").textContent="只剩 2 根，稳住！";
-  else if(G.mode==="level"&&G.level===1&&G.removed===1)$("tip").textContent="抽出来了！继续找箭头前方没被挡住的";
+  else if(G.mode==="level"&&G.level===1&&G.removed===1)$("tip").textContent="抽出来了！看它沿轨迹游出地图外，继续找没被挡住的";
+  else if(G.mode==="level"&&G.level===1&&G.removed===2)$("tip").textContent="金光呼吸的是同色连锁机会，接着抽加分更多";
   else if(G.mode==="level"&&G.level===2&&G.combo===1)$("tip").textContent="小技巧：接着抽同一种颜色，连锁加分更多";
   else if(G.mode==="level"&&G.level===3&&G.removed===2)$("tip").textContent="第 4 关起开始扣耐久，先看准再点";
-  AudioSys.play("pull",{combo:G.combo});AudioSys.play("star");
   spawnParticles(t,end);
   const geom=trackGeom(t,end);
   const exitShift=exitShiftFor(geom);
-  let dur=Math.round(Math.max(460,Math.min(840,340+exitShift/view.cell*38)));
-  if(G.alive.size===0)dur=Math.min(980,Math.round(dur*1.22)); /* 最后一根稍放慢，整绳冲出画面 */
-  G.anims.push({id:t.id,end:end,t0:performance.now(),dur,geom,exitShift,exitFx:false});
+  /* 时长足够长全程看得清：按出界总长 700-1000ms 分级，最后一根 ×1.18 上限 1180ms */
+  let dur=Math.round(Math.max(700,Math.min(1000,560+exitShift/view.cell*36)));
+  if(G.alive.size===0)dur=Math.min(1180,Math.round(dur*1.18));
+  AudioSys.play("pull",{combo:G.combo,dur});AudioSys.play("star");
+  G.anims.push({id:t.id,end:end,t0:performance.now(),dur,geom,exitShift,exitFx:false,combo:G.combo});
   const headPt=cellXY(end==="tail"?t.cells[0]:t.cells[t.cells.length-1]);
   G.ripples.push({x:headPt[0],y:headPt[1],t0:performance.now(),col:COLORS[t.color]});
   G.floaters.push({x:Math.max(44,Math.min(view.w-44,headPt[0])),y:Math.max(122,headPt[1]-14),txt:"+"+gain,t0:performance.now(),
@@ -1118,18 +1160,22 @@ function afterRemove(){
   }
 }
 function endlessCarry(){return{score:G.score,elapsed:G.elapsed,durability:G.durability,
-  mistakes:G.mistakes,bestComboRun:G.bestComboRun,roundsCleared:G.roundsCleared};}
+  mistakes:G.mistakes,bestComboRun:G.bestComboRun,roundsCleared:G.roundsCleared,retry:G.retry||0};}
 function endlessLoseLife(reason){
   if(G.over||G.mode!=="endless")return;
   G.durability--;AudioSys.play("wrong");if(navigator.vibrate)navigator.vibrate(60);
   updateHUD();
   if(G.durability<=0){endlessGameOver(reason==="timeout"?"超时扣掉最后一条命":"星图死局扣掉最后一条命");return;}
-  G.over=true;const carry=endlessCarry(),round=G.level,rid=G.runId;
-  $("tip").textContent=(reason==="timeout"?"超时！":"死局！")+"扣 1 命，还剩 "+G.durability+" 条命，重新生成本轮星图…";
-  setTimeout(()=>{if(rid===G.runId)startEndless(round,carry);},950);
+  G.over=true;const carry=endlessCarry();carry.retry=(carry.retry||0)+1;
+  const round=G.level,rid=G.runId;
+  $("tip").textContent=(reason==="timeout"?"超时！":"死局！")+"扣 1 命，还剩 "+G.durability+" 条命，换一张新星图…";
+  const regen=()=>{if(rid!==G.runId)return;
+    if(G.anims.length){setTimeout(regen,120);return;}startEndless(round,carry);};
+  setTimeout(regen,800);
 }
 function endlessGameOver(reason){
   if(G.screen!=="game")return;
+  if(G.anims.length){const rid=G.runId;setTimeout(()=>{if(rid===G.runId)endlessGameOver(reason);},140);return;}
   G.over=true;AudioSys.play("fail");if(navigator.vibrate)navigator.vibrate([60,60,120]);
   save.endlessBest=Math.max(save.endlessBest,G.roundsCleared);persist();
   $("eoTitle").textContent="三条命用完了";
@@ -1154,7 +1200,7 @@ function winLevel(){
     $("tip").textContent="第 "+G.level+" 轮过关！奖励 +"+bonus+"，命剩 "+G.durability+"，下一轮更难…";
     updateHUD();
     const carry=endlessCarry(),next=G.level+1,rid=G.runId;
-    setTimeout(()=>{if(rid===G.runId)startEndless(next,carry);},1150);
+    setTimeout(()=>{if(rid===G.runId)startEndless(next,carry);},650);
     return;
   }
   G.over=true;pendingAch=[];
@@ -1211,7 +1257,7 @@ function winLevel(){
   if(newAch.length)AudioSys.play("ach");
   $("btnNext").textContent=G.mode==="daily"?"完成 · 回主页":G.mode==="endless"?"下一轮 · 更难":
     G.level>=15?"全部通关 · 回主页":"下一关 · "+CONSTELLATIONS[G.level].name;
-  const rid=G.runId;setTimeout(()=>{if(rid===G.runId){G.displayScore=G.score;updateHUD();showModal("scrWin");}},420);
+  const rid=G.runId;setTimeout(()=>{if(rid===G.runId){G.displayScore=G.score;updateHUD();showModal("scrWin");}},300);
 }
 function failLevel(){
   if(G.over)return;G.over=true;AudioSys.play("fail");
@@ -1222,6 +1268,7 @@ function failLevel(){
     " 根。记住：先抽箭头前方没被挡住的，同色连抽还有连锁加分。"+
     (G.continueUsed?"点「再来一局」马上重试，星图不变。":"可以借一颗星续命接着抽（每局一次），或再来一局重新规划。");
   $("btnContinue").classList.toggle("hidden",G.continueUsed);
+  $("btnRetry").textContent=G.alive.size<=2?"再来一局 · 就差 "+G.alive.size+" 根":"再来一局";
   showModal("scrFail");
 }
 function distToSeg(px,py,a,b){
@@ -1269,15 +1316,21 @@ function startDaily(){
     constIdx:seed%15});
 }
 $("btnDaily").onclick=()=>{AudioSys.play("click");startDaily();};
-const ENDLESS_SEED_VERSION=1;
+const ENDLESS_SEED_VERSION=2;
 function startEndless(round,carry){
   round=round||1;
-  const n=Math.min(14,7+round);
-  /* 公平规则：所有人同一种子序列星图、同 3 条命、同每轮限时、同提示次数与扣分 */
-  const seedSalt=20261225+round*1009;
-  const timeLimit=Math.max(26,50-round*2);
+  /* 无尽=不断新关卡：每轮种子递增生成全新星图布局，难度与复杂度双递增——
+     光轨数量、棋盘规模、线长、弯折率、双向/枢纽比例上升，同时可抽数收紧、限时收紧。
+     公平规则：所有人同一种子序列、同 3 条命、同每轮限时、同提示次数与扣分。 */
+  const n=Math.min(15,7+round);
+  const seedSalt=20261225+round*1009+((carry&&carry.retry)||0)*104729; /* 扣命换新布局, 同扣命次数者同序列 */
+  const timeLimit=Math.max(30,Math.round(52-round*1.6));
   startLevel(round,{mode:"endless",seedSalt,carry,timeLimit,
-    cfg:{n,cols:8,rows:10,minL:3,maxL:round>=4?6:5,bi:round>=2?Math.min(4,round):0,hub:round>=3?Math.min(2,round-2):0},
+    cfg:{n,cols:round>=6?9:8,rows:round>=10?11:10,
+      minL:round>=5?4:3,maxL:round>=8?7:round>=4?6:5,
+      turn:Math.min(0.88,0.66+round*0.02),
+      maxFree:round<=2?3:2,
+      bi:round>=2?Math.min(5,round):0,hub:round>=3?Math.min(3,round-2):0},
     constIdx:(round*7+3)%15});
 }
 $("btnEndless").onclick=()=>{AudioSys.play("click");startEndless(1);};
