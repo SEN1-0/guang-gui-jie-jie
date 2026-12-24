@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>光轨解结 · 只剩最后一根线，你敢点吗</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1128'/%3E%3Cpath d='M7 25 V12 H20' stroke='%23ffd166' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M19 6 L27 12 L19 18 Z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:#060b1e;color:#eef2ff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  #app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;background:#0a1128}
+  /* HUD */
+  #hud{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+  #hud .lvl{font-size:17px;font-weight:800;letter-spacing:.5px}
+  #hud .cname{font-size:12px;color:#9fb4e8}
+  #hud .sp{flex:1}
+  .pill{background:#16204a;border:1px solid #2a3a7a;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;min-width:64px;text-align:center}
+  .pill small{color:#9fb4e8;font-weight:400}
+  #dur{color:#ff7d9c;letter-spacing:2px}
+  #dur.off{color:#3d4a7a}
+  #combo{position:absolute;top:52px;left:50%;transform:translateX(-50%);font-size:15px;font-weight:800;color:#ffd166;text-shadow:0 2px 10px rgba(255,180,0,.45);opacity:0;transition:opacity .18s;pointer-events:none;z-index:5;white-space:nowrap}
+  #combo.show{opacity:1}
+  #tip{text-align:center;font-size:13px;color:#c7d4ff;padding:2px 16px 4px;min-height:22px}
+  #boardWrap{flex:1;position:relative;min-height:0}
+  #board{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #bar{display:flex;gap:10px;padding:8px 14px calc(12px + env(safe-area-inset-bottom))}
+  .btn{flex:1;background:#1b2a63;color:#eef2ff;border:1px solid #35489c;border-radius:14px;padding:12px 0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn:active{transform:scale(.97);background:#24377e}
+  .btn.primary{background:#ffb703;color:#3a2600;border-color:#ffb703}
+  .btn.primary:active{background:#f5a800}
+  /* overlays */
+  .overlay{position:absolute;inset:0;background:#0a1128;z-index:10;display:flex;flex-direction:column;align-items:center;padding:28px 22px calc(20px + env(safe-area-inset-bottom));overflow-y:auto}
+  .hidden{display:none!important}
+  #homeArt{width:min(300px,80vw);height:auto}
+  h1.logo{font-size:44px;font-weight:900;letter-spacing:6px;margin-top:6px;color:#fff}
+  .hook{margin-top:8px;font-size:16px;color:#ffd166;font-weight:700}
+  .sub{margin-top:6px;font-size:13px;color:#9fb4e8;text-align:center;line-height:1.6}
+  .menu{width:100%;max-width:320px;margin-top:22px;display:flex;flex-direction:column;gap:12px}
+  .menu .btn{padding:15px 0;font-size:17px;border-radius:16px}
+  .row2{display:flex;gap:12px}
+  .row2 .btn{font-size:15px}
+  h2.ptitle{font-size:26px;font-weight:900;letter-spacing:3px;margin:6px 0 4px}
+  .grid15{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%;max-width:340px;margin-top:18px}
+  .lvbtn{aspect-ratio:1;border-radius:14px;border:1px solid #35489c;background:#16204a;color:#eef2ff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;position:relative}
+  .lvbtn.done{background:#1d3a2a;border-color:#2f7a4d}
+  .lvbtn.done::after{content:"✦";position:absolute;top:2px;right:6px;font-size:11px;color:#ffd166}
+  .lvbtn.lock{opacity:.35}
+  .albumGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:360px;margin-top:16px}
+  .card{background:#111b40;border:1px solid #2a3a7a;border-radius:16px;padding:10px 6px 8px;text-align:center}
+  .card canvas{width:100%;height:auto;display:block}
+  .card .nm{font-size:14px;font-weight:800;margin-top:4px}
+  .card .st{font-size:11px;color:#9fb4e8;margin-top:2px}
+  .card.locked{opacity:.45}
+  .how{width:100%;max-width:340px;margin-top:14px;font-size:15px;line-height:1.9;color:#dbe4ff}
+  .how b{color:#ffd166}
+  .modalWrap{position:absolute;inset:0;background:rgba(4,7,20,.72);z-index:20;display:flex;align-items:center;justify-content:center;padding:22px}
+  .modal{background:#111b40;border:1px solid #35489c;border-radius:22px;width:100%;max-width:330px;padding:24px 22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .modal h2{font-size:26px;font-weight:900;letter-spacing:2px}
+  .modal .desc{color:#c7d4ff;font-size:14px;line-height:1.7;margin-top:8px}
+  .modal .menu{margin-top:18px}
+  #winCanvas{width:220px;height:170px;margin:10px auto 0;display:block}
+  .stars{font-size:30px;letter-spacing:6px;color:#ffd166;margin-top:6px}
+  .stars .dim{color:#3d4a7a}
+  .scoreLine{font-size:15px;color:#dbe4ff;margin-top:6px}
+  .scoreLine b{color:#ffd166;font-size:20px}
+  .backRow{width:100%;max-width:340px;margin-top:20px;position:sticky;bottom:0;background:#0a1128;padding:10px 0 4px}
+  .backRow .btn{width:100%}
+  #homeArt{width:min(248px,72vw)}
+  h1.logo{font-size:38px}
+  .menu{margin-top:16px;gap:10px}
+  .overlay{padding-top:16px}
+  #hud .lvl,#hud .cname,.pill{white-space:nowrap}
+  @media (max-width:360px){
+    #hud{gap:5px;padding:8px 8px 4px}
+    #hud .lvl{font-size:15px}
+    .pill{min-width:0;padding:4px 7px;font-size:12px}
+    #bar{gap:7px;padding-left:10px;padding-right:10px}
+    #bar .btn{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div><div class="lvl" id="hudLvl">第 1 关</div><div class="cname" id="hudC">纸鸢座</div></div>
+    <div class="sp"></div>
+    <div class="pill"><small>耐久</small> <span id="dur">●●●</span></div>
+    <div class="pill"><small>分数</small> <span id="score">0</span></div>
+    <div class="pill"><small>时间</small> <span id="timer">0:00</span></div>
+  </div>
+  <div id="combo"></div>
+  <div id="tip">点一条没被挡住的光轨，把它抽出来</div>
+  <div id="boardWrap"><canvas id="board"></canvas></div>
+  <div id="bar">
+    <button class="btn" id="btnHint">提示</button>
+    <button class="btn" id="btnRestart">重开</button>
+    <button class="btn" id="btnPause">暂停</button>
+    <button class="btn" id="btnSound">声音开</button>
+  </div>
+
+  <!-- HOME -->
+  <div class="overlay" id="scrHome">
+    <canvas id="homeArt" width="600" height="440"></canvas>
+    <h1 class="logo">光轨解结</h1>
+    <div class="hook">只剩最后一根线，你敢点吗？</div>
+    <div class="sub">缠绕的光轨挡住彼此，找准顺序一根根抽出<br>抽完所有光轨，点亮整片星座</div>
+    <div class="menu">
+      <button class="btn primary" id="btnPlay">开始游戏</button>
+      <button class="btn" id="btnDaily">每日挑战</button>
+      <div class="row2">
+        <button class="btn" id="btnLevels">选关</button>
+        <button class="btn" id="btnAlbum">星座册</button>
+      </div>
+      <div class="row2">
+        <button class="btn" id="btnHow">玩法说明</button>
+        <button class="btn" id="btnSound2">声音开</button>
+      </div>
+    </div>
+    <div class="sub" id="homeProg" style="margin-top:16px"></div>
+  </div>
+
+  <!-- LEVELS -->
+  <div class="overlay hidden" id="scrLevels">
+    <h2 class="ptitle">选择关卡</h2>
+    <div class="sub">通关解锁下一关，✦ 表示已点亮星座</div>
+    <div class="grid15" id="levelGrid"></div>
+    <div class="backRow"><button class="btn" data-back>返回</button></div>
+  </div>
+
+  <!-- ALBUM -->
+  <div class="overlay hidden" id="scrAlbum">
+    <h2 class="ptitle">星座收集册</h2>
+    <div class="sub" id="albumProg"></div>
+    <div class="albumGrid" id="albumGrid"></div>
+    <div class="backRow"><button class="btn" data-back>返回</button></div>
+  </div>
+
+  <!-- HOW -->
+  <div class="overlay hidden" id="scrHow">
+    <h2 class="ptitle">玩法说明</h2>
+    <div class="how">
+      <p><b>1. 抽光轨</b>：点一条光轨，它会沿箭头方向滑出。前方被别的光轨挡住就抽不出来。</p>
+      <p><b>2. 看顺序</b>：先抽没被挡住的，路就一根根让开。点错扣 1 点耐久，耐久耗尽本关失败（前 3 关不扣）。</p>
+      <p><b>3. 通电连锁</b>：连续抽同一种颜色，连击加分越来越多。</p>
+      <p><b>4. 双向轨</b>：第 11 关起出现两头都有箭头的光轨，点哪一端，就从哪一端抽出。</p>
+      <p><b>5. 枢纽星</b>：第 12 关起，带金色星标的光轨是枢纽星，抽走它会让相邻光轨的箭头顺时针转 90 度，局面随之改变。</p>
+      <p><b>6. 点亮星座</b>：抽完所有光轨，星座就会完整亮起并收入收集册。主页还有每日挑战，每天一局固定星图，可重玩冲分。</p>
+    </div>
+    <div class="backRow"><button class="btn" data-back>返回</button></div>
+  </div>
+
+  <!-- PAUSE -->
+  <div class="modalWrap hidden" id="scrPause">
+    <div class="modal">
+      <h2>已暂停</h2>
+      <div class="desc" id="pauseDesc"></div>
+      <div class="menu">
+        <button class="btn primary" id="btnResume">继续游戏</button>
+        <button class="btn" id="btnPauseRestart">重新开始本关</button>
+        <button class="btn" id="btnPauseHome">回到主页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN -->
+  <div class="modalWrap hidden" id="scrWin">
+    <div class="modal">
+      <h2 id="winTitle">星座点亮！</h2>
+      <canvas id="winCanvas" width="440" height="340"></canvas>
+      <div class="stars" id="winStars"></div>
+      <div class="scoreLine" id="winScore"></div>
+      <div class="menu">
+        <button class="btn primary" id="btnNext">下一关</button>
+        <div class="row2">
+          <button class="btn" id="btnWinReplay">再玩一次</button>
+          <button class="btn" id="btnWinHome">主页</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAIL -->
+  <div class="modalWrap hidden" id="scrFail">
+    <div class="modal">
+      <h2>就差一点！</h2>
+      <div class="desc" id="failDesc"></div>
+      <div class="menu">
+        <button class="btn primary" id="btnRetry">再来一局</button>
+        <button class="btn" id="btnFailHome">回到主页</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ============ 基础工具 ============ */
+const $=id=>document.getElementById(id);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+const COLORS=["#ffd166","#4cc9f0","#ff7d9c","#80ed99","#c77dff","#ff9e5e"];
+const COLOR_NAMES=["金","蓝","粉","绿","紫","橙"];
+
+/* ============ 星座（原创命名与图案） ============ */
+const CONSTELLATIONS=[
+ {name:"纸鸢座",pts:[[.5,.08],[.78,.32],[.5,.55],[.22,.32],[.5,.55],[.42,.82],[.6,.95]],edges:[[0,1],[1,2],[2,3],[3,0],[2,5],[5,6]]},
+ {name:"河灯座",pts:[[.2,.25],[.45,.12],[.72,.28],[.58,.52],[.3,.55],[.45,.8],[.7,.85]],edges:[[0,1],[1,2],[2,3],[3,4],[4,0],[3,5],[5,6]]},
+ {name:"渔火座",pts:[[.15,.7],[.35,.45],[.55,.62],[.75,.35],[.88,.6],[.6,.85],[.3,.88]],edges:[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[6,0]]},
+ {name:"风铃座",pts:[[.5,.1],[.5,.35],[.25,.6],[.5,.55],[.75,.6],[.35,.88],[.65,.88]],edges:[[0,1],[1,2],[1,3],[1,4],[2,5],[4,6]]},
+ {name:"归雁座",pts:[[.12,.75],[.32,.5],[.52,.38],[.72,.28],[.9,.15],[.55,.62],[.38,.85]],edges:[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6]]},
+ {name:"拾贝座",pts:[[.5,.15],[.8,.4],[.68,.75],[.32,.75],[.2,.4],[.5,.5]],edges:[[0,1],[1,2],[2,3],[3,4],[4,0],[0,5],[5,2],[5,3]]},
+ {name:"青鸟座",pts:[[.18,.3],[.42,.42],[.62,.3],[.85,.45],[.6,.62],[.4,.85],[.22,.62]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,1]]},
+ {name:"驿马座",pts:[[.15,.35],[.38,.2],[.6,.35],[.82,.25],[.7,.55],[.45,.6],[.28,.85],[.6,.88]],edges:[[0,1],[1,2],[2,3],[2,4],[4,5],[5,0],[5,6],[4,7]]},
+ {name:"望舒座",pts:[[.5,.08],[.72,.3],[.62,.58],[.82,.82],[.45,.72],[.18,.85],[.3,.5],[.25,.22]],edges:[[0,1],[1,2],[2,3],[2,4],[4,5],[5,6],[6,7],[7,0],[6,2]]},
+ {name:"竹马座",pts:[[.2,.15],[.45,.3],[.35,.55],[.6,.5],[.82,.68],[.55,.85],[.25,.8]],edges:[[0,1],[1,2],[2,3],[3,4],[3,5],[5,6],[6,2]]},
+ {name:"听雨座",pts:[[.25,.12],[.5,.28],[.75,.12],[.62,.45],[.38,.45],[.5,.7],[.3,.9],[.7,.9]],edges:[[0,1],[1,2],[1,3],[1,4],[4,5],[3,5],[5,6],[5,7]]},
+ {name:"衔环座",pts:[[.5,.1],[.82,.32],[.82,.68],[.5,.9],[.18,.68],[.18,.32],[.5,.5]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[6,3]]},
+ {name:"踏浪座",pts:[[.1,.6],[.28,.35],[.45,.55],[.62,.3],[.8,.5],[.92,.28],[.55,.8],[.3,.88]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,7]]},
+ {name:"守夜座",pts:[[.5,.08],[.68,.3],[.88,.28],[.72,.52],[.8,.8],[.5,.66],[.2,.8],[.28,.52],[.12,.28],[.32,.3]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,0]]},
+ {name:"天街座",pts:[[.15,.85],[.3,.6],[.25,.35],[.45,.18],[.65,.3],[.6,.58],[.78,.75],[.88,.45],[.5,.85]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[5,8],[1,8]]}
+];
+/* 关卡配置：轨数/网格/长度/双向轨数 */
+const LEVELS=[
+ {n:5, cols:6,rows:8,minL:3,maxL:3,bi:0},
+ {n:6, cols:6,rows:8,minL:3,maxL:4,bi:0},
+ {n:7, cols:7,rows:8,minL:3,maxL:4,bi:0},
+ {n:8, cols:7,rows:9,minL:3,maxL:4,bi:0},
+ {n:8, cols:7,rows:9,minL:3,maxL:5,bi:0},
+ {n:9, cols:7,rows:9,minL:3,maxL:5,bi:0},
+ {n:9, cols:8,rows:9,minL:3,maxL:5,bi:0},
+ {n:10,cols:8,rows:10,minL:3,maxL:5,bi:0},
+ {n:10,cols:8,rows:10,minL:4,maxL:5,bi:0},
+ {n:11,cols:8,rows:10,minL:3,maxL:5,bi:0},
+ {n:11,cols:8,rows:10,minL:3,maxL:5,bi:2},
+ {n:12,cols:8,rows:10,minL:3,maxL:5,bi:2,hub:1},
+ {n:12,cols:8,rows:10,minL:4,maxL:6,bi:3,hub:1},
+ {n:13,cols:8,rows:10,minL:3,maxL:5,bi:3,hub:2},
+ {n:14,cols:8,rows:10,minL:3,maxL:5,bi:4,hub:2}
+];
+/* ============ 存档 ============ */
+const SAVE_KEY="guangGuiJieJie.v1";
+let save={unlocked:1,completed:[],best:{},bestCombo:0,sound:true,dailyDone:"",dailyBest:0};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&typeof s==="object")save=Object.assign(save,s);}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+
+/* ============ 关卡生成（求解器保证有解） ============ */
+function headDir(t){if(t.dirOverride)return t.dirOverride;const a=t.cells[t.cells.length-2],b=t.cells[t.cells.length-1];return[b[0]-a[0],b[1]-a[1]];}
+function rotateCW(d){return[-d[1],d[0]];}
+function adjacentIds(tracks,t){const mine=new Set(t.cells.map(c=>c[0]+","+c[1]));const out=[];
+  tracks.forEach(o=>{if(o.id===t.id)return;
+    if(o.cells.some(c=>[[1,0],[-1,0],[0,1],[0,-1]].some(d=>mine.has((c[0]+d[0])+","+(c[1]+d[1])))))out.push(o.id);});
+  return out;}
+function tailDir(t){const a=t.cells[0],b=t.cells[1];return[a[0]-b[0],a[1]-b[1]];}
+function isBlocked(tracks,alive,t,end,overrides){
+  const dir=end==="head"?((overrides&&overrides[t.id])||headDir(t)):tailDir(t);
+  const start=end==="head"?t.cells[t.cells.length-1]:t.cells[0];
+  const occ=new Set();
+  tracks.forEach(o=>{if(alive.has(o.id))o.cells.forEach(c=>occ.add(c[0]+","+c[1]));});
+  let x=start[0]+dir[0],y=start[1]+dir[1];
+  while(x>=-1&&y>=-1&&x<=40&&y<=40){
+    if(occ.has(x+","+y))return true;
+    x+=dir[0];y+=dir[1];
+    if(x<-2||y<-2||x>42||y>42)break;
+  }
+  return false;
+}
+function solve(tracks){
+  const ids=tracks.map(t=>t.id),full=(1<<ids.length)-1,memo=new Map();
+  function dfs(mask,overrides){
+    if(mask===full)return[];
+    const key=mask+"|"+ids.map(id=>overrides[id]?overrides[id].join(","):"").join(";");
+    if(memo.has(key))return memo.get(key);
+    const alive=new Set(ids.filter((_,i)=>!(mask>>i&1)));
+    for(let i=0;i<ids.length;i++){
+      if(mask>>i&1)continue;
+      const t=tracks[i];
+      const ends=t.bi?["head","tail"]:["head"];
+      for(const e of ends){
+        if(!isBlocked(tracks,alive,t,e,overrides)){
+          let nextOv=overrides;
+          if(t.hub){nextOv=Object.assign({},overrides);
+            adjacentIds(tracks,t).forEach(id=>{
+              if(id!==t.id&&alive.has(id)){
+                const cur=nextOv[id]||headDir(tracks[id]);
+                nextOv[id]=rotateCW(cur);}});}
+          const rest=dfs(mask|(1<<i),nextOv);
+          if(rest){const r=[{id:t.id,end:e}].concat(rest);memo.set(key,r);return r;}
+        }
+      }
+    }
+    memo.set(key,null);return null;
+  }
+  return dfs(0,{});
+}
+function allStatesSafe(tracks){
+  /* 穷举所有可达状态：任意合法抽取顺序都不能进入无路可抽的死局 */
+  const ids=tracks.map(t=>t.id),full=(1<<ids.length)-1,seen=new Set();
+  const stack=[{mask:0,ov:{}}];let guard=0;
+  while(stack.length){
+    if(++guard>300000)return false;
+    const{mask,ov}=stack.pop();
+    if(mask===full)continue;
+    const key=mask+"|"+ids.map(id=>ov[id]?ov[id].join(","):"").join(";");
+    if(seen.has(key))continue;seen.add(key);
+    const alive=new Set(ids.filter((_,i)=>!(mask>>i&1)));
+    let anyMove=false;
+    for(let i=0;i<ids.length;i++){
+      if(mask>>i&1)continue;
+      const t=tracks[i],ends=t.bi?["head","tail"]:["head"];
+      for(const e of ends){
+        if(isBlocked(tracks,alive,t,e,ov))continue;
+        anyMove=true;
+        let nextOv=ov;
+        if(t.hub){nextOv=Object.assign({},ov);
+          adjacentIds(tracks,t).forEach(id=>{
+            if(alive.has(id)&&id!==t.id)
+              nextOv[id]=rotateCW(nextOv[id]||headDir(tracks[id]));});}
+        stack.push({mask:mask|(1<<i),ov:nextOv});
+      }
+    }
+    if(!anyMove)return false;
+  }
+  return true;
+}
+function genLevel(lv,seedSalt,cfgOverride){
+  const cfg=cfgOverride||LEVELS[lv-1];
+  for(let attempt=0;attempt<400;attempt++){
+    const rng=mulberry32(lv*1000003+attempt*7919+(seedSalt||0));
+    const occ=new Set(),tracks=[];let ok=true;
+    for(let i=0;i<cfg.n;i++){
+      let placed=null;
+      for(let tr=0;tr<80&&!placed;tr++){
+        const len=cfg.minL+Math.floor(rng()*(cfg.maxL-cfg.minL+1));
+        let x=Math.floor(rng()*cfg.cols),y=Math.floor(rng()*cfg.rows);
+        if(occ.has(x+","+y))continue;
+        const cells=[[x,y]],seen=new Set([x+","+y]);let lastDir=null,good=true;
+        for(let s=1;s<len;s++){
+          const opts=DIRS.filter(d=>{
+            const nx=x+d[0],ny=y+d[1];
+            return nx>=0&&ny>=0&&nx<cfg.cols&&ny<cfg.rows&&!occ.has(nx+","+ny)&&!seen.has(nx+","+ny);
+          });
+          if(!opts.length){good=false;break;}
+          /* 偏好转弯，缠绕感更强 */
+          let pool=opts;
+          if(lastDir&&rng()<0.72){const turns=opts.filter(d=>d[0]!==lastDir[0]||d[1]!==lastDir[1]);if(turns.length)pool=turns;}
+          const d=pool[Math.floor(rng()*pool.length)];
+          x+=d[0];y+=d[1];lastDir=d;cells.push([x,y]);seen.add(x+","+y);
+        }
+        if(good)placed=cells;
+      }
+      if(!placed){ok=false;break;}
+      placed.forEach(c=>occ.add(c[0]+","+c[1]));
+      tracks.push({id:i,cells:placed,bi:false,hub:false,color:0,dirOverride:null});
+    }
+    if(!ok)continue;
+    /* 双向轨：挑最后几条 */
+    for(let k=0;k<cfg.bi;k++)tracks[cfg.n-1-k].bi=true;
+    /* 枢纽星：挑中间几条，抽走后旋转相邻光轨方向 */
+    for(let k=0;k<(cfg.hub||0);k++){const t=tracks[Math.floor(cfg.n/2)+k];if(t&&!t.bi)t.hub=true;}
+    const sol=solve(tracks);
+    if(!sol)continue;
+    if(cfg.hub&&!allStatesSafe(tracks))continue;
+    const alive=new Set(tracks.map(t=>t.id));
+    const free0=tracks.filter(t=>!isBlocked(tracks,alive,t,"head")||(t.bi&&!isBlocked(tracks,alive,t,"tail"))).length;
+    const maxFree=lv===1?3:lv===2?4:lv===3?5:Math.max(2,Math.ceil(cfg.n/3));
+    if(free0<1||free0>maxFree)continue;
+    /* 按解法顺序配色：保留同色连锁机会，但限制单色占比、保证至少3种颜色 */
+    for(let colorTry=0;colorTry<60;colorTry++){
+      const counts=[0,0,0,0,0,0];let prev=-1;
+      const cap=Math.max(2,Math.ceil(cfg.n*0.4));
+      sol.forEach(step=>{
+        const t=tracks[step.id];let c;
+        if(prev>=0&&rng()<0.42&&counts[prev]<cap)c=prev;
+        else{const pool=[0,1,2,3,4,5].filter(k=>counts[k]<cap&&k!==prev);
+          c=pool.length?pool[Math.floor(rng()*pool.length)]:Math.floor(rng()*6);}
+        t.color=c;counts[c]++;prev=c;
+      });
+      if(counts.filter(k=>k>0).length>=Math.min(3,cfg.n))break;
+    }
+    /* 分布检查：光轨不能挤在一角 */
+    const xs=tracks.flatMap(t=>t.cells.map(c=>c[0])),ys=tracks.flatMap(t=>t.cells.map(c=>c[1]));
+    const bw=Math.max(...xs)-Math.min(...xs)+1,bh=Math.max(...ys)-Math.min(...ys)+1;
+    if(bw<cfg.cols-2||bh<cfg.rows-3)continue;
+    return{cfg,tracks,solution:sol,free0,attempt};
+  }
+  return null;
+}
+/* ============ 音效（WebAudio 合成） ============ */
+const AudioSys={ctx:null,master:null,padNodes:null,events:[],
+  ensure(){ if(this.ctx)return true;
+    try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+      this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=save.sound?0.9:0;
+      this.master.connect(this.ctx.destination);return true;}catch(e){return false;} },
+  resume(){if(this.ensure()&&this.ctx.state==="suspended")this.ctx.resume();},
+  tone(freq,dur,type,vol,slideTo,delay){ if(!save.sound)return; if(!this.ensure())return;
+    const t0=this.ctx.currentTime+(delay||0);
+    const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t0);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol||0.18,t0+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g);g.connect(this.master);o.start(t0);o.stop(t0+dur+0.05); },
+  play(name,opt){ this.events.push(name); if(!save.sound)return; this.resume();
+    const combo=(opt&&opt.combo)||1;
+    if(name==="pull"){const base=520+Math.min(combo,8)*60;this.tone(base,0.22,"sine",0.16,base*1.8);}
+    else if(name==="star")this.tone(1318,0.35,"sine",0.12,null,0.05);
+    else if(name==="wrong"){this.tone(160,0.18,"triangle",0.2,90);}
+    else if(name==="click")this.tone(880,0.07,"sine",0.08);
+    else if(name==="win")[523,659,784,1046,1318].forEach((f,i)=>this.tone(f,0.5,"sine",0.14,null,i*0.11));
+    else if(name==="fail")[392,330,262].forEach((f,i)=>this.tone(f,0.4,"triangle",0.14,null,i*0.14));
+  },
+  pad(on){ if(on&&save.sound){ if(!this.ensure()||this.padNodes)return; this.resume();
+      const g=this.ctx.createGain();g.gain.value=0.028;g.connect(this.master);
+      const os=[196,294,392].map(f=>{const o=this.ctx.createOscillator();o.type="sine";o.frequency.value=f;o.connect(g);o.start();return o;});
+      const lfo=this.ctx.createOscillator(),lg=this.ctx.createGain();
+      lfo.frequency.value=0.08;lg.gain.value=0.012;lfo.connect(lg);lg.connect(g.gain);lfo.start();
+      this.padNodes={os,g,lfo};
+    } else if(this.padNodes){ const p=this.padNodes;this.padNodes=null;
+      try{p.os.forEach(o=>o.stop());p.lfo.stop();p.g.disconnect();}catch(e){} } },
+  setSound(on){ save.sound=on;persist();
+    if(this.master)this.master.gain.value=on?0.9:0;
+    if(on){this.resume();this.pad(true);}else this.pad(false);
+    syncSoundBtns(); }
+};
+function syncSoundBtns(){const t=save.sound?"声音开":"声音关";$("btnSound").textContent=t;$("btnSound2").textContent=t;}
+
+/* ============ 游戏状态 ============ */
+const G={screen:"home",level:1,constIdx:0,mode:"level",runId:0,lastWrong:{id:-1,t:0},cfg:null,tracks:[],alive:new Set(),solution:[],
+  score:0,combo:0,lastColor:-1,bestComboRun:0,mistakes:0,hints:0,
+  durability:3,penalty:true,elapsed:0,lastTick:0,paused:false,over:false,
+  anim:null,particles:[],shake:null,hintId:-1,hintUntil:0,removed:0,free0:0};
+const board=$("board"),bctx=board.getContext("2d");
+let view={w:0,h:0,cell:40,ox:0,oy:0,dpr:1};
+const bgStars=[];{const r=mulberry32(42);for(let i=0;i<140;i++)bgStars.push({x:r(),y:r(),s:r()*1.6+0.4,p:r()*6.28});}
+
+function startLevel(lv,opts){
+  opts=opts||{};
+  const gen=genLevel(lv,opts.seedSalt||0,opts.cfg);
+  if(!gen){$("tip").textContent="关卡生成失败，请重试";return;}
+  G.level=lv;G.mode=opts.mode||"level";G.constIdx=(opts.constIdx!=null?opts.constIdx:lv-1);G.cfg=gen.cfg;G.tracks=gen.tracks;G.solution=gen.solution;G.free0=gen.free0;
+  G.alive=new Set(gen.tracks.map(t=>t.id));
+  G.score=0;G.combo=0;G.lastColor=-1;G.bestComboRun=0;G.mistakes=0;G.hints=0;
+  G.penalty=G.mode==="daily"||lv>3;G.durability=3;G.elapsed=0;G.paused=false;G.over=false;
+  G.anim=null;G.particles=[];G.shake=null;G.hintId=-1;G.removed=0;
+  G.runId++;
+  $("scrWin").classList.add("hidden");$("scrFail").classList.add("hidden");
+  $("scrPause").classList.add("hidden");
+  showScreen("game");resize();
+  $("hudLvl").textContent=G.mode==="daily"?"每日挑战":"第 "+lv+" 关";
+  $("hudC").textContent=CONSTELLATIONS[G.constIdx].name+(G.cfg.hub?" · 枢纽星":G.cfg.bi?" · 双向轨":"");
+  $("tip").textContent=G.mode==="daily"?"今日星图：抽完所有光轨点亮星座":
+    lv===1?"点一条没被挡住的光轨，把它抽出来":
+    lv<=3?"找没被挡住的光轨，前 3 关点错不扣耐久":
+    G.cfg.hub?"带金色星标的是枢纽星，抽走会转动相邻光轨":
+    G.cfg.bi?"双向轨点哪一端，就从哪一端抽出":"连续抽同色光轨，触发通电连锁";
+  updateHUD();AudioSys.pad(true);
+}
+function updateHUD(){
+  $("score").textContent=G.score;
+  const d=$("dur");
+  if(!G.penalty){d.textContent="∞";d.classList.remove("off");}
+  else{d.textContent="●".repeat(Math.max(0,G.durability))+"○".repeat(Math.max(0,3-G.durability));d.classList.toggle("off",G.durability<=0);}
+  const m=Math.floor(G.elapsed/60),s=Math.floor(G.elapsed%60);
+  $("timer").textContent=m+":"+(s<10?"0":"")+s;
+}
+function showCombo(txt){const c=$("combo");c.textContent=txt;c.classList.add("show");
+  clearTimeout(showCombo._t);showCombo._t=setTimeout(()=>c.classList.remove("show"),1100);}
+function showScreen(name){
+  G.screen=name;
+  $("scrHome").classList.toggle("hidden",name!=="home");
+  $("scrLevels").classList.toggle("hidden",name!=="levels");
+  $("scrAlbum").classList.toggle("hidden",name!=="album");
+  $("scrHow").classList.toggle("hidden",name!=="how");
+  if(name==="home")refreshHome();
+  if(name==="levels")refreshLevels();
+  if(name==="album")refreshAlbum();
+}
+function refreshHome(){
+  $("btnPlay").textContent=save.completed.length?"继续游戏 · 第 "+Math.min(save.unlocked,15)+" 关":"开始游戏";
+  $("homeProg").textContent="已点亮星座 "+save.completed.length+" / 15"+(save.bestCombo?" · 最高连锁 ×"+save.bestCombo:"")+(save.dailyBest?" · 每日最佳 "+save.dailyBest:"");
+  $("btnDaily").textContent=save.dailyDone===todayKey()?"每日挑战 · 今日已完成（可重玩冲分）":"每日挑战";
+}
+function refreshLevels(){
+  const g=$("levelGrid");g.innerHTML="";
+  for(let i=1;i<=15;i++){
+    const b=document.createElement("button");b.className="lvbtn";b.textContent=i;
+    if(save.completed.includes(i))b.classList.add("done");
+    if(save.best[i])b.title="最高分 "+save.best[i];
+    if(i>save.unlocked){b.classList.add("lock");b.textContent="锁";}
+    b.onclick=()=>{AudioSys.play("click");if(i<=save.unlocked)startLevel(i);};
+    g.appendChild(b);
+  }
+}
+function drawConstellation(ctx,cx,cy,w,h,litRatio,bright){
+  const pts=cx.pts.map(p=>[cy.x+p[0]*w,cy.y+p[1]*h]);
+  ctx.save();ctx.lineCap="round";
+  cx.edges.forEach((e,i)=>{
+    const on=litRatio>=1||i<cx.edges.length*litRatio;
+    ctx.strokeStyle=on?"rgba(255,209,102,"+(bright?0.95:0.8)+")":"rgba(120,140,210,0.28)";
+    ctx.lineWidth=bright?2.4:1.6;ctx.beginPath();
+    ctx.moveTo(pts[e[0]][0],pts[e[0]][1]);ctx.lineTo(pts[e[1]][0],pts[e[1]][1]);ctx.stroke();
+  });
+  pts.forEach((p,i)=>{
+    const on=litRatio>=1||i<Math.round(pts.length*litRatio);
+    ctx.fillStyle=on?"#ffe9a8":"#5a6ca8";
+    ctx.shadowColor=on?"#ffd166":"transparent";ctx.shadowBlur=on?10:0;
+    star4(ctx,p[0],p[1],on?(bright?7:5):3.4);ctx.fill();
+  });
+  ctx.restore();
+}
+function star4(ctx,x,y,r){ctx.beginPath();
+  for(let i=0;i<8;i++){const ang=i*Math.PI/4-Math.PI/2,rad=i%2?r*0.38:r;
+    const px=x+Math.cos(ang)*rad,py=y+Math.sin(ang)*rad;
+    i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+  ctx.closePath();}
+function refreshAlbum(){
+  $("albumProg").textContent="已点亮 "+save.completed.length+" / 15 座星座";
+  const g=$("albumGrid");g.innerHTML="";
+  CONSTELLATIONS.forEach((cx,i)=>{
+    const done=save.completed.includes(i+1);
+    const card=document.createElement("div");card.className="card"+(done?"":" locked");
+    const cv=document.createElement("canvas");cv.width=220;cv.height=190;
+    const c=cv.getContext("2d");c.fillStyle="#0a1128";c.fillRect(0,0,220,190);
+    drawConstellation(c,cx,{x:18,y:14},184,162,done?1:0,false);
+    const nm=document.createElement("div");nm.className="nm";nm.textContent=done?cx.name:"？？？";
+    const st=document.createElement("div");st.className="st";
+    st.textContent=done?("第 "+(i+1)+" 关已点亮"):("通关第 "+(i+1)+" 关解锁");
+    card.appendChild(cv);card.appendChild(nm);card.appendChild(st);g.appendChild(card);
+  });
+}
+/* ============ 渲染 ============ */
+function resize(){
+  const wrap=$("boardWrap"),r=wrap.getBoundingClientRect();
+  view.dpr=Math.min(window.devicePixelRatio||1,2.5);
+  view.w=r.width;view.h=r.height;
+  board.width=Math.round(r.width*view.dpr);board.height=Math.round(r.height*view.dpr);
+  if(G.cfg){
+    const topStrip=52;
+    view.cell=Math.min((r.width-28)/G.cfg.cols,(r.height-topStrip-16)/G.cfg.rows);
+    view.ox=(r.width-view.cell*G.cfg.cols)/2;
+    view.oy=topStrip+(r.height-topStrip-view.cell*G.cfg.rows)/2;
+  }
+}
+window.addEventListener("resize",resize);
+function cellXY(c){return[view.ox+(c[0]+0.5)*view.cell,view.oy+(c[1]+0.5)*view.cell];}
+function drawTrack(ctx,t,now){
+  const col=COLORS[t.color];
+  let dx=0,dy=0,alpha=1;
+  if(G.anim&&G.anim.id===t.id){
+    const p=Math.min(1,(now-G.anim.t0)/380),e=p*p;
+    const dir=G.anim.end==="head"?headDir(t):tailDir(t);
+    dx=dir[0]*e*view.cell*7;dy=dir[1]*e*view.cell*7;alpha=1-p*0.85;
+  }
+  if(G.shake&&G.shake.id===t.id){
+    const p=(now-G.shake.t0)/320;
+    if(p<1){const dir=headDir(t);const s=Math.sin(p*Math.PI*5)*(1-p)*5;
+      dx+=dir[1]*s;dy+=-dir[0]*s;}
+  }
+  const pts=t.cells.map(c=>{const p=cellXY(c);return[p[0]+dx,p[1]+dy];});
+  ctx.save();ctx.globalAlpha=alpha;ctx.lineCap="round";ctx.lineJoin="round";
+  const hinting=(G.hintId===t.id&&now<G.hintUntil)||(G.level===1&&G.removed===0&&isFree(t)&&t.id===firstFreeId());
+  if(hinting){ctx.strokeStyle="rgba(255,255,255,"+(0.55+0.4*Math.sin(now/160))+")";
+    ctx.lineWidth=view.cell*0.52;pathOf(ctx,pts);ctx.stroke();}
+  ctx.shadowColor=col;ctx.shadowBlur=14;
+  ctx.strokeStyle=col;ctx.lineWidth=view.cell*0.34;pathOf(ctx,pts);ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(255,255,255,0.75)";ctx.lineWidth=view.cell*0.1;pathOf(ctx,pts);ctx.stroke();
+  /* 箭头端 */
+  arrowHead(ctx,pts[pts.length-1],headDir(t),col);
+  if(t.bi)arrowHead(ctx,pts[0],tailDir(t),col);
+  else{ctx.fillStyle="#0a1128";ctx.strokeStyle=col;ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(pts[0][0],pts[0][1],view.cell*0.13,0,6.29);ctx.fill();ctx.stroke();}
+  if(t.hub){const mp=pts[Math.floor(pts.length/2)];
+    ctx.fillStyle="#ffd166";ctx.shadowColor="#ffd166";ctx.shadowBlur=12;
+    star4(ctx,mp[0],mp[1],view.cell*0.3);ctx.fill();
+    ctx.fillStyle="#3a2600";ctx.shadowBlur=0;
+    ctx.beginPath();ctx.arc(mp[0],mp[1],view.cell*0.07,0,6.29);ctx.fill();}
+  ctx.restore();
+}
+function pathOf(ctx,pts){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));}
+function arrowHead(ctx,p,dir,col){
+  const s=view.cell*0.34,ang=Math.atan2(dir[1],dir[0]);
+  ctx.save();ctx.translate(p[0]+dir[0]*view.cell*0.16,p[1]+dir[1]*view.cell*0.16);ctx.rotate(ang);
+  ctx.fillStyle="#ffffff";ctx.shadowColor=col;ctx.shadowBlur=10;
+  ctx.beginPath();ctx.moveTo(s*0.75,0);ctx.lineTo(-s*0.45,-s*0.62);ctx.lineTo(-s*0.2,0);ctx.lineTo(-s*0.45,s*0.62);
+  ctx.closePath();ctx.fill();ctx.restore();
+}
+function isFree(t){return G.alive.has(t.id)&&(!isBlocked(G.tracks,G.alive,t,"head")||(t.bi&&!isBlocked(G.tracks,G.alive,t,"tail")));}
+function firstFreeId(){const t=G.tracks.find(isFree);return t?t.id:-1;}
+function spawnParticles(t){
+  const col=COLORS[t.color];
+  t.cells.forEach(c=>{const p=cellXY(c);
+    for(let i=0;i<4;i++)G.particles.push({x:p[0],y:p[1],
+      vx:(Math.random()-0.5)*2.4,vy:(Math.random()-0.5)*2.4-0.6,
+      life:1,col,r:2+Math.random()*2.6});});
+}
+function render(now){
+  requestAnimationFrame(render);
+  if(!G.paused&&!G.over&&G.screen==="game"){
+    if(G.lastTick)G.elapsed+=(now-G.lastTick)/1000;
+    updateHUD();
+  }
+  G.lastTick=now;
+  if(!view.w)resize();
+  const ctx=bctx;ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
+  ctx.fillStyle="#0a1128";ctx.fillRect(0,0,view.w,view.h);
+  bgStars.forEach(s=>{ctx.globalAlpha=0.35+0.3*Math.sin(now/900+s.p);
+    ctx.fillStyle="#cfe0ff";ctx.beginPath();ctx.arc(s.x*view.w,s.y*view.h,s.s,0,6.29);ctx.fill();});
+  ctx.globalAlpha=1;
+  if(!G.cfg)return;
+  /* 棋盘面板 */
+  ctx.save();
+  ctx.fillStyle="#0d1738";ctx.strokeStyle="#24377e";ctx.lineWidth=1.5;
+  const px=view.ox-10,py=view.oy-10,pw=view.cell*G.cfg.cols+20,ph=view.cell*G.cfg.rows+20;
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(px,py,pw,ph,18);else ctx.rect(px,py,pw,ph);
+  ctx.fill();ctx.stroke();
+  ctx.restore();
+  /* 星图网格点 */
+  ctx.fillStyle="rgba(120,150,230,0.35)";
+  for(let x=0;x<G.cfg.cols;x++)for(let y=0;y<G.cfg.rows;y++){
+    const p=cellXY([x,y]);ctx.beginPath();ctx.arc(p[0],p[1],1.6,0,6.29);ctx.fill();}
+  /* 顶部星座进度（棋盘上方小图） */
+  const lit=G.tracks.length?G.removed/G.tracks.length:0;
+  drawConstellation(ctx,CONSTELLATIONS[G.constIdx],
+    {x:view.w/2-34,y:4},68,44,lit,false);
+  ctx.fillStyle="#9fb4e8";ctx.font="12px sans-serif";ctx.textAlign="center";
+  ctx.fillText("已抽 "+G.removed+" / "+G.tracks.length,view.w/2+86,30);
+  /* 光轨：被挡的先画，自由的后画 */
+  const aliveTracks=G.tracks.filter(t=>G.alive.has(t.id)||(G.anim&&G.anim.id===t.id));
+  aliveTracks.filter(t=>!isFree(t)).forEach(t=>drawTrack(ctx,t,now));
+  aliveTracks.filter(t=>isFree(t)).forEach(t=>drawTrack(ctx,t,now));
+  /* 粒子 */
+  G.particles=G.particles.filter(p=>p.life>0);
+  G.particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.03;p.life-=0.022;
+    ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;
+    star4(ctx,p.x,p.y,p.r*2);ctx.fill();});
+  ctx.globalAlpha=1;
+  if(G.anim&&now-G.anim.t0>400){const done=G.anim;G.anim=null;afterRemove(done);}
+}
+
+/* ============ 交互 ============ */
+function tryPull(t,end){
+  if(G.over||G.paused||!G.alive.has(t.id))return "busy";
+  if(G.anim){G.anim=null;afterRemove();if(G.over)return "busy";}
+  if(isBlocked(G.tracks,G.alive,t,end)){
+    const nowMs=performance.now();
+    if(G.lastWrong.id===t.id&&nowMs-G.lastWrong.t<650)return "cooldown";
+    G.lastWrong={id:t.id,t:nowMs};
+    G.mistakes++;G.combo=0;G.lastColor=-1;
+    G.shake={id:t.id,t0:performance.now()};
+    AudioSys.play("wrong");
+    if(navigator.vibrate)navigator.vibrate(35);
+    if(G.penalty){G.durability--;updateHUD();
+      $("tip").textContent=G.durability>0?"被挡住了！先抽它前面的光轨（耐久 -1）":"耐久耗尽";
+      if(G.durability<=0){const rid=G.runId;setTimeout(()=>{if(rid===G.runId)failLevel();},420);}
+    }else $("tip").textContent="被挡住了，先抽它前面的光轨";
+    return "blocked";
+  }
+  G.alive.delete(t.id);G.removed++;
+  if(t.hub){let turned=0;
+    adjacentIds(G.tracks,t).forEach(id=>{if(G.alive.has(id)){
+      G.tracks[id].dirOverride=rotateCW(headDir(G.tracks[id]));turned++;}});
+    if(turned)$("tip").textContent="枢纽星转动了 "+turned+" 条相邻光轨的方向！";}
+  if(t.color===G.lastColor)G.combo++;else{G.combo=1;G.lastColor=t.color;}
+  G.bestComboRun=Math.max(G.bestComboRun,G.combo);
+  const gain=100+(G.combo-1)*60;G.score+=gain;
+  if(G.combo>=2)showCombo(COLOR_NAMES[t.color]+"色连锁 ×"+G.combo+"  +"+gain);
+  AudioSys.play("pull",{combo:G.combo});AudioSys.play("star");
+  spawnParticles(t);
+  G.anim={id:t.id,end:end,t0:performance.now()};
+  updateHUD();
+  return "ok";
+}
+function afterRemove(){
+  if(G.over)return;
+  if(G.alive.size===0){winLevel();return;}
+  const anyFree=G.tracks.some(t=>G.alive.has(t.id)&&isFree(t));
+  if(!anyFree){
+    G.over=true;AudioSys.play("fail");
+    $("failDesc").textContent="星图卡住了：剩下的 "+G.alive.size+" 根光轨互相挡住。换个顺序再试一次吧。";
+    $("scrFail").classList.remove("hidden");
+  }
+}
+function winLevel(){
+  G.over=true;
+  const bonus=(G.penalty?G.durability*100:0)+Math.max(0,300-Math.floor(G.elapsed)*2);
+  G.score+=bonus;updateHUD();
+  if(G.mode==="daily"){save.dailyDone=todayKey();save.dailyBest=Math.max(save.dailyBest,G.score);}
+  else{if(!save.completed.includes(G.level))save.completed.push(G.level);
+  save.unlocked=Math.max(save.unlocked,Math.min(15,G.level+1));
+  save.best[G.level]=Math.max(save.best[G.level]||0,G.score);}
+  save.bestCombo=Math.max(save.bestCombo,G.bestComboRun);
+  persist();
+  AudioSys.play("win");
+  const cx=CONSTELLATIONS[G.constIdx];
+  $("winTitle").textContent=cx.name+" 点亮！";
+  const wc=$("winCanvas").getContext("2d");
+  wc.fillStyle="#0a1128";wc.fillRect(0,0,440,340);
+  const r=mulberry32(G.level*7);
+  wc.fillStyle="#cfe0ff";for(let i=0;i<70;i++){wc.globalAlpha=0.3+r()*0.6;
+    wc.beginPath();wc.arc(r()*440,r()*340,r()*1.8+0.4,0,6.29);wc.fill();}
+  wc.globalAlpha=1;
+  drawConstellation(wc,cx,{x:50,y:30},340,280,1,true);
+  const stars=G.mistakes===0?3:(G.mistakes<=2?2:1);
+  $("winStars").innerHTML="✦".repeat(stars)+'<span class="dim">'+"✦".repeat(3-stars)+"</span>";
+  const m=Math.floor(G.elapsed/60),s=Math.floor(G.elapsed%60);
+  $("winScore").innerHTML="得分 <b>"+G.score+"</b> · 用时 "+m+":"+(s<10?"0":"")+s+
+    " · 最高连锁 ×"+G.bestComboRun+(G.mistakes?" · 点错 "+G.mistakes+" 次":" · 零失误");
+  $("btnNext").textContent=G.mode==="daily"?"完成 · 回主页":G.level>=15?"全部通关 · 回主页":"下一关";
+  const rid=G.runId;setTimeout(()=>{if(rid===G.runId)$("scrWin").classList.remove("hidden");},350);
+}
+function failLevel(){
+  if(G.over)return;G.over=true;AudioSys.play("fail");
+  $("failDesc").textContent=(G.removed===0?"还没抽出光轨耐久就耗尽了。":"只剩 "+G.alive.size+" 根光轨了。")+"记住：先抽箭头前方没被挡住的，同色连抽还有连锁加分。";
+  $("scrFail").classList.remove("hidden");
+}
+function distToSeg(px,py,a,b){
+  const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1;
+  let t=((px-a[0])*dx+(py-a[1])*dy)/L2;t=Math.max(0,Math.min(1,t));
+  const x=a[0]+t*dx,y=a[1]+t*dy;return Math.hypot(px-x,py-y);
+}
+board.addEventListener("pointerdown",e=>{
+  AudioSys.resume();
+  if(G.screen!=="game"||G.paused||G.over)return;
+  const r=board.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  let best=null,bestD=1e9;
+  G.tracks.forEach(t=>{if(!G.alive.has(t.id))return;
+    const pts=t.cells.map(cellXY);
+    for(let i=0;i<pts.length-1;i++){const d=distToSeg(px,py,pts[i],pts[i+1]);
+      if(d<bestD){bestD=d;best=t;}}});
+  if(best&&bestD<view.cell*0.55){
+    let end="head";
+    if(best.bi){
+      const hp=cellXY(best.cells[best.cells.length-1]),tp=cellXY(best.cells[0]);
+      const dHead=Math.hypot(px-hp[0],py-hp[1]),dTail=Math.hypot(px-tp[0],py-tp[1]);
+      end=dTail<dHead?"tail":"head";
+      /* 点在中段且所选端被挡、另一端可抽时，自动改抽另一端，避免误扣 */
+      const nearEnd=Math.min(dHead,dTail)<view.cell*0.85;
+      if(!nearEnd&&isBlocked(G.tracks,G.alive,best,end)&&
+         !isBlocked(G.tracks,G.alive,best,end==="head"?"tail":"head"))
+        end=end==="head"?"tail":"head";
+    }
+    tryPull(best,end);
+  }
+});
+/* ============ 按钮 ============ */
+function goHome(){G.paused=false;G.over=false;$("scrPause").classList.add("hidden");
+  $("scrWin").classList.add("hidden");$("scrFail").classList.add("hidden");showScreen("home");}
+$("btnPlay").onclick=()=>{AudioSys.play("click");startLevel(Math.min(save.unlocked,15));};
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function startDaily(){
+  const key=todayKey(),seed=parseInt(key.replace(/-/g,""))||1;
+  const adv=save.completed.includes(11),hubOk=save.completed.includes(12);
+  startLevel(11,{mode:"daily",seedSalt:seed,
+    cfg:{n:adv?11:8,cols:8,rows:10,minL:3,maxL:5,bi:adv?2:0,hub:hubOk?1:0},
+    constIdx:seed%15});
+}
+$("btnDaily").onclick=()=>{AudioSys.play("click");startDaily();};
+$("btnLevels").onclick=()=>{AudioSys.play("click");showScreen("levels");};
+$("btnAlbum").onclick=()=>{AudioSys.play("click");showScreen("album");};
+$("btnHow").onclick=()=>{AudioSys.play("click");showScreen("how");};
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{AudioSys.play("click");showScreen("home");});
+$("btnSound").onclick=()=>AudioSys.setSound(!save.sound);
+$("btnSound2").onclick=()=>AudioSys.setSound(!save.sound);
+$("btnRestart").onclick=()=>{AudioSys.play("click");G.mode==="daily"?startDaily():startLevel(G.level);};
+$("btnHint").onclick=()=>{
+  if(G.over||G.paused)return;
+  if(G.hints>=3){$("tip").textContent="本关提示已用完，靠自己啦";return;}
+  /* 用求解器找一步仍能通关的抽法（含枢纽旋转状态） */
+  const aliveTracks=G.tracks.filter(t=>G.alive.has(t.id));
+  const clone=aliveTracks.map((t,i)=>({id:i,cells:t.cells,bi:t.bi,hub:t.hub,
+    color:t.color,dirOverride:t.dirOverride,origId:t.id}));
+  const sol=solve(clone);
+  if(!sol||!sol.length){$("tip").textContent="当前局面无路可走，建议重开本关";return;}
+  const step=sol[0],id=clone[step.id].origId,t=G.tracks[id];
+  G.hints++;G.score=Math.max(0,G.score-20);G.hintId=id;G.hintUntil=performance.now()+1600;
+  let dirTxt="";
+  if(t.bi){const d=step.end==="head"?headDir(t):tailDir(t);
+    dirTxt="，抽箭头朝"+(d[0]===1?"右":d[0]===-1?"左":d[1]===1?"下":"上")+"的一端";}
+  $("tip").textContent="提示：白色发光的"+COLOR_NAMES[t.color]+"色光轨可以抽"+dirTxt+"（-20分，剩"+(3-G.hints)+"次）";
+  AudioSys.play("click");updateHUD();};
+$("btnPause").onclick=()=>{if(G.over||G.anim||G.alive.size===0)return;G.paused=true;
+  $("pauseDesc").textContent=(G.mode==="daily"?"每日挑战":"第 "+G.level+" 关")+" · "+CONSTELLATIONS[G.constIdx].name+
+    " · 已抽 "+G.removed+" / "+G.tracks.length+" 根";
+  $("scrPause").classList.remove("hidden");};
+$("btnResume").onclick=()=>{G.paused=false;$("scrPause").classList.add("hidden");AudioSys.play("click");};
+$("btnPauseRestart").onclick=()=>{$("scrPause").classList.add("hidden");G.mode==="daily"?startDaily():startLevel(G.level);};
+$("btnPauseHome").onclick=goHome;
+$("btnNext").onclick=()=>{$("scrWin").classList.add("hidden");$("scrPause").classList.add("hidden");G.paused=false;
+  if(G.mode==="daily"||G.level>=15)goHome();else startLevel(G.level+1);};
+$("btnWinReplay").onclick=()=>{$("scrWin").classList.add("hidden");G.mode==="daily"?startDaily():startLevel(G.level);};
+$("btnWinHome").onclick=goHome;
+$("btnRetry").onclick=()=>{$("scrFail").classList.add("hidden");G.mode==="daily"?startDaily():startLevel(G.level);};
+$("btnFailHome").onclick=goHome;
+
+/* ============ 主页主视觉（程序化星图光轨） ============ */
+function drawHomeArt(){
+  const cv=$("homeArt"),ctx=cv.getContext("2d");
+  ctx.fillStyle="#0a1128";ctx.fillRect(0,0,600,440);
+  const r=mulberry32(99);
+  for(let i=0;i<110;i++){ctx.globalAlpha=0.25+r()*0.65;ctx.fillStyle="#cfe0ff";
+    ctx.beginPath();ctx.arc(r()*600,r()*440,r()*2+0.5,0,6.29);ctx.fill();}
+  ctx.globalAlpha=1;
+  /* 缠绕光轨示意 */
+  const demo=[
+    {pts:[[90,330],[90,200],[220,200],[220,110]],c:0},
+    {pts:[[160,370],[160,270],[330,270],[330,160]],c:1},
+    {pts:[[260,380],[260,320],[440,320],[440,210]],c:2},
+    {pts:[[370,395],[370,360],[510,360],[510,140]],c:3},
+    {pts:[[90,120],[300,120],[300,60],[470,60]],c:4}
+  ];
+  ctx.lineCap="round";ctx.lineJoin="round";
+  demo.forEach(d=>{
+    ctx.shadowColor=COLORS[d.c];ctx.shadowBlur=18;
+    ctx.strokeStyle=COLORS[d.c];ctx.lineWidth=17;pathOf(ctx,d.pts);ctx.stroke();
+    ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=5;
+    pathOf(ctx,d.pts);ctx.stroke();
+    const a=d.pts[d.pts.length-2],b=d.pts[d.pts.length-1];
+    const dir=[Math.sign(b[0]-a[0]),Math.sign(b[1]-a[1])];
+    const saveCell=view.cell;view.cell=44;arrowHead(ctx,b,dir,COLORS[d.c]);view.cell=saveCell;
+  });
+  drawConstellation(ctx,CONSTELLATIONS[8],{x:215,y:18},170,140,1,true);
+}
+
+/* ============ 启动 ============ */
+syncSoundBtns();drawHomeArt();resize();showScreen("home");
+requestAnimationFrame(render);
+
+</script>
+</body>
+</html>
