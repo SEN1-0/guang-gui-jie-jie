@@ -19,7 +19,7 @@
   .pill small{color:#9fb4e8;font-weight:400}
   #dur{color:#ff7d9c;letter-spacing:2px}
   #dur.off{color:#3d4a7a}
-  #combo{position:absolute;top:94px;background:rgba(10,17,40,.72);padding:3px 14px;border-radius:999px;left:50%;transform:translateX(-50%);font-size:17px;font-weight:900;color:#ffd166;text-shadow:0 2px 14px rgba(255,180,0,.65);opacity:0;pointer-events:none;z-index:5;white-space:nowrap}
+  #combo{position:absolute;top:126px;background:rgba(10,17,40,.72);padding:3px 14px;border-radius:999px;left:50%;transform:translateX(-50%);font-size:17px;font-weight:900;color:#ffd166;text-shadow:0 2px 14px rgba(255,180,0,.65);opacity:0;pointer-events:none;z-index:5;white-space:nowrap}
   #combo.show{opacity:1;animation:comboPop .5s cubic-bezier(.2,1.6,.4,1)}
   @keyframes comboPop{0%{transform:translateX(-50%) scale(.4)}55%{transform:translateX(-50%) scale(1.28)}100%{transform:translateX(-50%) scale(1)}}
   @keyframes pillPop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
@@ -67,6 +67,18 @@
   .card .nm{font-size:14px;font-weight:800;margin-top:4px}
   .card .st{font-size:11px;color:#9fb4e8;margin-top:2px}
   .card.locked{opacity:.45}
+  .overlay{background:radial-gradient(120% 60% at 50% -10%,#1b2a63 0%,#0a1128 55%)}
+  .lvbtn .lvstars{display:block;font-size:10px;color:#ffd166;letter-spacing:1px;margin-top:1px}
+  .lvbtn .lvbest{display:block;font-size:9px;color:#9fb4e8;font-weight:400}
+  .achGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:360px;margin-top:12px}
+  .ach{background:#111b40;border:1px solid #2a3a7a;border-radius:14px;padding:10px 12px;text-align:left}
+  .ach .an{font-size:14px;font-weight:800;color:#ffd166}
+  .ach .ad{font-size:11px;color:#9fb4e8;margin-top:2px;line-height:1.5}
+  .ach.locked{opacity:.45}.ach.locked .an{color:#9fb4e8}
+  #winAch{color:#ffd166;font-size:13px;font-weight:700;margin-top:8px;line-height:1.7}
+  #winRecord{display:inline-block;background:#ffb703;color:#3a2600;font-size:12px;font-weight:900;border-radius:999px;padding:2px 12px;margin-top:8px}
+  .progBar{height:8px;background:#1b2a63;border-radius:999px;overflow:hidden;margin:12px 4px 2px}
+  .progBar i{display:block;height:100%;background:linear-gradient(90deg,#4cc9f0,#ffd166);border-radius:999px;transition:width .5s ease}
   .how{width:100%;max-width:340px;margin-top:14px;font-size:15px;line-height:1.9;color:#dbe4ff}
   .how b{color:#ffd166}
   .modalWrap{position:absolute;inset:0;background:rgba(4,7,20,.72);z-index:20;display:flex;align-items:center;justify-content:center;padding:22px}
@@ -122,7 +134,10 @@
     <div class="sub">缠绕的光轨挡住彼此，找准顺序一根根抽出<br>抽完所有光轨，点亮整片星座</div>
     <div class="menu">
       <button class="btn primary" id="btnPlay">开始游戏</button>
-      <button class="btn" id="btnDaily">每日挑战</button>
+      <div class="row2">
+        <button class="btn" id="btnDaily">每日挑战</button>
+        <button class="btn" id="btnEndless">无尽星图</button>
+      </div>
       <div class="row2">
         <button class="btn" id="btnLevels">选关</button>
         <button class="btn" id="btnAlbum">星座册</button>
@@ -138,7 +153,7 @@
   <!-- LEVELS -->
   <div class="overlay hidden" id="scrLevels">
     <h2 class="ptitle">选择关卡</h2>
-    <div class="sub">通关解锁下一关，✦ 表示已点亮星座</div>
+    <div class="sub">通关解锁下一关，星星与分数是你的最佳纪录</div>
     <div class="grid15" id="levelGrid"></div>
     <div class="backRow"><button class="btn" data-back>返回</button></div>
   </div>
@@ -148,6 +163,9 @@
     <h2 class="ptitle">星座收集册</h2>
     <div class="sub" id="albumProg"></div>
     <div class="albumGrid" id="albumGrid"></div>
+    <h2 class="ptitle" style="margin-top:26px;font-size:21px">成就</h2>
+    <div class="sub" id="achProg"></div>
+    <div class="achGrid" id="achGrid"></div>
     <div class="backRow"><button class="btn" data-back>返回</button></div>
   </div>
 
@@ -158,8 +176,8 @@
       <p><b>1. 抽光轨</b>：点一条光轨，它会沿箭头方向滑出。前方被别的光轨挡住就抽不出来。</p>
       <p><b>2. 看顺序</b>：先抽没被挡住的，路就一根根让开。点错扣 1 点耐久，耐久耗尽本关失败（前 3 关不扣）。</p>
       <p><b>3. 通电连锁</b>：连续抽同一种颜色，连击加分越来越多。</p>
-      <p><b>4. 双向轨</b>：第 11 关起出现两头都有箭头的光轨，点哪一端，就从哪一端抽出。</p>
-      <p><b>5. 枢纽星</b>：第 12 关起，带金色星标的光轨是枢纽星，抽走它会让相邻光轨的箭头顺时针转 90 度，局面随之改变。</p>
+      <p><b>4. 双向轨</b>：第 6 关起出现两头都有箭头的光轨，点哪一端，就从哪一端抽出。</p>
+      <p><b>5. 枢纽星</b>：第 9 关起，带金色星标的光轨是枢纽星，抽走它会让相邻光轨的箭头顺时针转 90 度，局面随之改变。</p>
       <p><b>6. 点亮星座</b>：抽完所有光轨，星座就会完整亮起并收入收集册。主页还有每日挑战，每天一局固定星图，可重玩冲分。</p>
     </div>
     <div class="backRow"><button class="btn" data-back>返回</button></div>
@@ -184,13 +202,16 @@
       <h2 id="winTitle">星座点亮！</h2>
       <canvas id="winCanvas" width="440" height="340"></canvas>
       <div class="stars" id="winStars"></div>
+      <div id="winRecord" class="hidden">新纪录！</div>
       <div class="scoreLine" id="winScore"></div>
+      <div id="winAch"></div>
       <div class="menu">
         <button class="btn primary" id="btnNext">下一关</button>
         <div class="row2">
           <button class="btn" id="btnWinReplay">再玩一次</button>
-          <button class="btn" id="btnWinHome">主页</button>
+          <button class="btn" id="btnShare">分享战绩</button>
         </div>
+        <button class="btn" id="btnWinHome">主页</button>
       </div>
     </div>
   </div>
@@ -198,10 +219,12 @@
   <!-- FAIL -->
   <div class="modalWrap hidden" id="scrFail">
     <div class="modal">
-      <h2>就差一点！</h2>
+      <h2 id="failTitle">就差一点！</h2>
+      <div class="progBar"><i id="failBar" style="width:0%"></i></div>
       <div class="desc" id="failDesc"></div>
       <div class="menu">
-        <button class="btn primary" id="btnRetry">再来一局</button>
+        <button class="btn primary" id="btnContinue">借一颗星续命 · 耐久+1</button>
+        <button class="btn" id="btnRetry">再来一局</button>
         <button class="btn" id="btnFailHome">回到主页</button>
       </div>
     </div>
@@ -241,11 +264,11 @@ const LEVELS=[
  {n:7, cols:7,rows:8,minL:3,maxL:4,bi:0},
  {n:8, cols:7,rows:9,minL:3,maxL:4,bi:0},
  {n:8, cols:7,rows:9,minL:3,maxL:5,bi:0},
- {n:9, cols:7,rows:9,minL:3,maxL:5,bi:0},
- {n:9, cols:8,rows:9,minL:3,maxL:5,bi:0},
- {n:10,cols:8,rows:10,minL:3,maxL:5,bi:0},
- {n:10,cols:8,rows:10,minL:4,maxL:5,bi:0},
- {n:11,cols:8,rows:10,minL:3,maxL:5,bi:0},
+ {n:9, cols:7,rows:9,minL:3,maxL:5,bi:1},
+ {n:9, cols:8,rows:9,minL:3,maxL:5,bi:1},
+ {n:10,cols:8,rows:10,minL:3,maxL:5,bi:2},
+ {n:10,cols:8,rows:10,minL:4,maxL:5,bi:2,hub:1},
+ {n:11,cols:8,rows:10,minL:3,maxL:5,bi:2,hub:1},
  {n:11,cols:8,rows:10,minL:3,maxL:5,bi:2},
  {n:12,cols:8,rows:10,minL:3,maxL:5,bi:2,hub:1},
  {n:12,cols:8,rows:10,minL:4,maxL:6,bi:3,hub:1},
@@ -254,7 +277,25 @@ const LEVELS=[
 ];
 /* ============ 存档 ============ */
 const SAVE_KEY="guangGuiJieJie.v1";
-let save={unlocked:1,completed:[],best:{},bestCombo:0,sound:true,dailyDone:"",dailyBest:0};
+let save={unlocked:1,completed:[],best:{},bestCombo:0,sound:true,dailyDone:"",dailyBest:0,
+  stars:{},ach:[],dailyStreak:0,dailyLast:"",totalWins:0,tailPulls:0,endlessBest:0};
+const ACHIEVEMENTS=[
+ {id:"first",name:"初次点亮",desc:"点亮第一座星座"},
+ {id:"zero",name:"一尘不染",desc:"零失误通关任意一关"},
+ {id:"chain4",name:"通电连锁",desc:"单局连锁达到 ×4"},
+ {id:"chain6",name:"星流奔涌",desc:"单局连锁达到 ×6"},
+ {id:"bidi",name:"双向穿行",desc:"从尾端抽出一条双向轨"},
+ {id:"hub",name:"枢纽掌控",desc:"通关带枢纽星的关卡"},
+ {id:"daily",name:"今日星图",desc:"完成一次每日挑战"},
+ {id:"streak3",name:"三日观星",desc:"每日挑战连续完成 3 天"},
+ {id:"collect10",name:"星图收藏家",desc:"点亮 10 座星座"},
+ {id:"stars30",name:"满星之路",desc:"累计获得 30 颗星"},
+ {id:"speed",name:"闪电解结",desc:"60 秒内通关任意一关"},
+ {id:"all15",name:"天街巡礼",desc:"点亮全部 15 座星座"}
+];
+function totalStars(){return Object.values(save.stars||{}).reduce((a,b)=>a+b,0);}
+let pendingAch=[];
+function unlockAch(id){if(!save.ach.includes(id)){save.ach.push(id);pendingAch.push(id);persist();}}
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&typeof s==="object")save=Object.assign(save,s);}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
 
@@ -377,7 +418,7 @@ function genLevel(lv,seedSalt,cfgOverride){
     if(cfg.hub&&!allStatesSafe(tracks))continue;
     const alive=new Set(tracks.map(t=>t.id));
     const free0=tracks.filter(t=>!isBlocked(tracks,alive,t,"head")||(t.bi&&!isBlocked(tracks,alive,t,"tail"))).length;
-    const maxFree=lv===1?3:lv===2?4:lv===3?5:Math.max(2,Math.ceil(cfg.n/3));
+    const maxFree=cfgOverride?3:lv===1?3:lv===2?4:lv===3?4:3; /* 中后期同时可抽≤3，决策更密 */
     if(free0<1||free0>maxFree)continue;
     /* 按解法顺序配色：保留同色连锁机会，但限制单色占比、保证至少3种颜色 */
     for(let colorTry=0;colorTry<60;colorTry++){
@@ -423,15 +464,24 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
     else if(name==="click")this.tone(880,0.07,"sine",0.08);
     else if(name==="win")[523,659,784,1046,1318].forEach((f,i)=>this.tone(f,0.5,"sine",0.14,null,i*0.11));
     else if(name==="fail")[392,330,262].forEach((f,i)=>this.tone(f,0.4,"triangle",0.14,null,i*0.14));
+    else if(name==="chain")[784,988,1175,1568].forEach((f,i)=>this.tone(f,0.32,"sine",0.1,null,i*0.06));
+    else if(name==="last"){this.tone(659,0.5,"sine",0.13,988);this.tone(1318,0.6,"sine",0.09,null,0.18);}
+    else if(name==="heart"){this.tone(58,0.16,"sine",0.22,44);this.tone(52,0.14,"sine",0.16,40,0.19);}
+    else if(name==="ach")[1046,1318,1568].forEach((f,i)=>this.tone(f,0.45,"sine",0.11,null,i*0.09));
   },
   pad(on){ if(on&&save.sound){ if(!this.ensure()||this.padNodes)return; this.resume();
       const g=this.ctx.createGain();g.gain.value=0.028;g.connect(this.master);
       const os=[196,294,392].map(f=>{const o=this.ctx.createOscillator();o.type="sine";o.frequency.value=f;o.connect(g);o.start();return o;});
       const lfo=this.ctx.createOscillator(),lg=this.ctx.createGain();
       lfo.frequency.value=0.08;lg.gain.value=0.012;lfo.connect(lg);lg.connect(g.gain);lfo.start();
-      this.padNodes={os,g,lfo};
+      /* 和弦进行：Am - F - C - G 根音组，每 8 秒平滑移调，背景不单调 */
+      const chords=[[220,261.6,329.6],[174.6,220,261.6],[196,261.6,329.6],[196,246.9,293.7]];
+      let ci=0;const self=this;
+      const timer=setInterval(()=>{if(!self.padNodes)return;ci=(ci+1)%chords.length;
+        os.forEach((o,i)=>{try{o.frequency.linearRampToValueAtTime(chords[ci][i],self.ctx.currentTime+2.5);}catch(e){}});},8000);
+      this.padNodes={os,g,lfo,timer};
     } else if(this.padNodes){ const p=this.padNodes;this.padNodes=null;
-      try{p.os.forEach(o=>o.stop());p.lfo.stop();p.g.disconnect();}catch(e){} } },
+      try{clearInterval(p.timer);p.os.forEach(o=>o.stop());p.lfo.stop();p.g.disconnect();}catch(e){} } },
   setSound(on){ save.sound=on;persist();
     if(this.master)this.master.gain.value=on?0.9:0;
     if(on){this.resume();this.pad(true);}else this.pad(false);
@@ -444,7 +494,7 @@ const G={screen:"home",level:1,constIdx:0,mode:"level",runId:0,lastWrong:{id:-1,
   score:0,combo:0,lastColor:-1,bestComboRun:0,mistakes:0,hints:0,
   durability:3,penalty:true,elapsed:0,lastTick:0,paused:false,over:false,
   anims:[],particles:[],floaters:[],ripples:[],shake:null,screenShake:null,flash:{},
-  hintId:-1,hintUntil:0,removed:0,free0:0,pauseQueued:false,displayScore:0,litFrom:0,litTo:0,litT0:0,litDur:450,pendingDead:false};
+  hintId:-1,hintUntil:0,removed:0,free0:0,pauseQueued:false,continueUsed:false,blockerId:-1,blockerUntil:0,displayScore:0,litFrom:0,litTo:0,litT0:0,litDur:450,pendingDead:false};
 const board=$("board"),bctx=board.getContext("2d");
 let view={w:0,h:0,cell:40,ox:0,oy:0,dpr:1};
 const bgStars=[];{const r=mulberry32(42);for(let i=0;i<140;i++)bgStars.push({x:r(),y:r(),s:r()*1.6+0.4,p:r()*6.28});}
@@ -456,16 +506,17 @@ function startLevel(lv,opts){
   G.level=lv;G.mode=opts.mode||"level";G.constIdx=(opts.constIdx!=null?opts.constIdx:lv-1);G.cfg=gen.cfg;G.tracks=gen.tracks;G.solution=gen.solution;G.free0=gen.free0;
   G.alive=new Set(gen.tracks.map(t=>t.id));
   G.score=0;G.combo=0;G.lastColor=-1;G.bestComboRun=0;G.mistakes=0;G.hints=0;
-  G.penalty=G.mode==="daily"||lv>3;G.durability=3;G.elapsed=0;G.paused=false;G.over=false;
+  G.penalty=G.mode!=="level"||lv>3;G.durability=3;G.elapsed=0;G.paused=false;G.over=false;
   G.anims=[];G.particles=[];G.floaters=[];G.ripples=[];G.shake=null;G.screenShake=null;G.flash={};
-  G.hintId=-1;G.removed=0;G.displayScore=0;G.litFrom=0;G.litTo=0;G.litT0=0;G.pendingDead=false;
+  G.hintId=-1;G.removed=0;G.continueUsed=false;G.blockerId=-1;G.displayScore=0;G.litFrom=0;G.litTo=0;G.litT0=0;G.pendingDead=false;
   G.runId++;
   $("scrWin").classList.add("hidden");$("scrFail").classList.add("hidden");
   $("scrPause").classList.add("hidden");
   showScreen("game");resize();
-  $("hudLvl").textContent=G.mode==="daily"?"每日挑战":"第 "+lv+" 关";
+  $("hudLvl").textContent=G.mode==="daily"?"每日挑战":G.mode==="endless"?"无尽 · 第 "+lv+" 轮":"第 "+lv+" 关";
   $("hudC").textContent=CONSTELLATIONS[G.constIdx].name+(G.cfg.hub?" · 枢纽星":G.cfg.bi?" · 双向轨":"");
   $("tip").textContent=G.mode==="daily"?"今日星图：抽完所有光轨点亮星座":
+    G.mode==="endless"?"无尽星图第 "+lv+" 轮：越往后光轨越多、机制越全":
     lv===1?"点一条没被挡住的光轨，把它抽出来":
     lv<=3?"找没被挡住的光轨，前 3 关点错不扣耐久":
     G.cfg.hub?"带金色星标的是枢纽星，抽走会转动相邻光轨":
@@ -500,16 +551,21 @@ function showScreen(name){
 }
 function refreshHome(){
   $("btnPlay").textContent=save.completed.length?"继续游戏 · 第 "+Math.min(save.unlocked,15)+" 关":"开始游戏";
-  $("homeProg").textContent="已点亮星座 "+save.completed.length+" / 15"+(save.bestCombo?" · 最高连锁 ×"+save.bestCombo:"")+(save.dailyBest?" · 每日最佳 "+save.dailyBest:"");
-  $("btnDaily").textContent=save.dailyDone===todayKey()?"每日挑战 · 今日已完成（可重玩冲分）":"每日挑战";
+  $("homeProg").innerHTML="已点亮星座 "+save.completed.length+" / 15 · 星星 "+totalStars()+" / 45 · 成就 "+save.ach.length+" / "+ACHIEVEMENTS.length+
+    (save.bestCombo?"<br>最高连锁 ×"+save.bestCombo:"")+(save.dailyBest?" · 每日最佳 "+save.dailyBest:"")+
+    (save.dailyStreak>=1?" · 每日连续 "+save.dailyStreak+" 天":"")+(save.endlessBest?" · 无尽最佳 "+save.endlessBest+" 轮":"");
+  $("btnDaily").textContent=save.dailyDone===todayKey()?"每日挑战 · 已完成":"每日挑战";
 }
 function refreshLevels(){
   const g=$("levelGrid");g.innerHTML="";
   for(let i=1;i<=15;i++){
-    const b=document.createElement("button");b.className="lvbtn";b.textContent=i;
+    const b=document.createElement("button");b.className="lvbtn";
+    if(i>save.unlocked){b.classList.add("lock");b.textContent="🔒";}
+    else{const st=save.stars[i]||0;
+      b.innerHTML=i+(st?'<span class="lvstars">'+"✦".repeat(st)+'<span style="color:#3d4a7a">'+"✦".repeat(3-st)+"</span></span>":"")+
+        (save.best[i]?'<span class="lvbest">'+save.best[i]+"分</span>":"");}
     if(save.completed.includes(i))b.classList.add("done");
     if(save.best[i])b.title="最高分 "+save.best[i];
-    if(i>save.unlocked){b.classList.add("lock");b.textContent="锁";}
     b.onclick=()=>{AudioSys.play("click");if(i<=save.unlocked)startLevel(i);};
     g.appendChild(b);
   }
@@ -555,9 +611,16 @@ function refreshAlbum(){
     drawConstellation(c,cx,{x:18,y:14},184,162,done?1:0,false);
     const nm=document.createElement("div");nm.className="nm";nm.textContent=done?cx.name:"？？？";
     const st=document.createElement("div");st.className="st";
-    st.textContent=done?("第 "+(i+1)+" 关已点亮"):("通关第 "+(i+1)+" 关解锁");
+    const stn=save.stars[i+1]||0;
+    st.textContent=done?("第 "+(i+1)+" 关 · "+"✦".repeat(stn)+(save.best[i+1]?" · "+save.best[i+1]+"分":"")):("通关第 "+(i+1)+" 关解锁");
     card.appendChild(cv);card.appendChild(nm);card.appendChild(st);g.appendChild(card);
   });
+  $("achProg").textContent="已解锁 "+save.ach.length+" / "+ACHIEVEMENTS.length+" 个成就";
+  const ag=$("achGrid");ag.innerHTML="";
+  ACHIEVEMENTS.forEach(a=>{const got=save.ach.includes(a.id);
+    const d=document.createElement("div");d.className="ach"+(got?"":" locked");
+    d.innerHTML='<div class="an">'+(got?"✦ ":"")+(got?a.name:"？？？")+'</div><div class="ad">'+a.desc+"</div>";
+    ag.appendChild(d);});
 }
 /* ============ 渲染 ============ */
 function resize(){
@@ -573,6 +636,10 @@ function resize(){
   }
 }
 window.addEventListener("resize",resize);
+document.addEventListener("visibilitychange",()=>{ /* 切后台自动暂停，计时不偷跑 */
+  if(document.hidden&&G.screen==="game"&&!G.over&&!G.paused&&G.alive.size>0){
+    if(G.anims.length)G.pauseQueued=true;else doPause();}});
+board.addEventListener("contextmenu",e=>e.preventDefault());
 function cellXY(c){return[view.ox+(c[0]+0.5)*view.cell,view.oy+(c[1]+0.5)*view.cell];}
 /* 沿自身路径抽出的几何：线身每一点沿折线弧长滑动，弯折自然跟随 */
 function trackGeom(t,end){
@@ -687,6 +754,18 @@ function drawTrack(ctx,t,now,anim){
     strokePath(ctx,pts,view.cell*(0.58+0.22*pulse),"rgba(255,209,102,"+(0.35+0.4*pulse)+")",1);
     strokePath(ctx,pts,view.cell*0.5,"rgba(255,255,255,"+(0.45+0.45*pulse)+")",1);
   }
+  if(!anim&&G.lastColor>=0&&t.color===G.lastColor&&isFree(t)){ /* 连锁机会：同色可抽微微发光，规划有回报 */
+    const pulse=0.5+0.5*Math.sin(now/170);
+    strokePath(ctx,pts,view.cell*(0.52+0.1*pulse),"rgba(255,209,102,"+(0.28+0.3*pulse)+")",1);
+  }
+  if(!anim&&G.alive.size===1&&G.alive.has(t.id)){ /* 最后一根：呼吸高亮 */
+    const pulse=0.5+0.5*Math.sin(now/150);
+    strokePath(ctx,pts,view.cell*(0.5+0.14*pulse),"rgba(255,209,102,"+(0.3+0.35*pulse)+")",1);
+  }
+  if(!anim&&G.blockerId===t.id&&now<G.blockerUntil){ /* 挡路的那根持续闪白指出 */
+    const pulse=0.5+0.5*Math.sin(now/90);
+    strokePath(ctx,pts,view.cell*0.58,"rgba(255,255,255,"+(0.45+0.5*pulse)+")",1);
+  }
   if(G.flash[t.id]&&now-G.flash[t.id]<520){ /* 枢纽转动波及的线闪白 */
     const f=1-(now-G.flash[t.id])/520;
     strokePath(ctx,pts,view.cell*0.56,"rgba(255,255,255,"+(0.75*f)+")",1);
@@ -759,6 +838,13 @@ function render(now){
     if(p<1)ctx.translate(Math.sin(p*Math.PI*6)*(1-p)*5,Math.cos(p*Math.PI*5)*(1-p)*3);
     else G.screenShake=null;}
   ctx.fillStyle="#0a1128";ctx.fillRect(0,0,view.w,view.h);
+  /* 星云层次：三团缓慢呼吸的彩色雾光 */
+  const neb=[[0.18,0.16,"76,201,240"],[0.85,0.3,"199,125,255"],[0.5,0.92,"255,125,156"]];
+  neb.forEach((n,i)=>{const nx=n[0]*view.w+Math.sin(now/5200+i*2.1)*14,ny=n[1]*view.h+Math.cos(now/6400+i*1.7)*10;
+    const nr=Math.max(view.w,view.h)*0.42;
+    const gr=ctx.createRadialGradient(nx,ny,0,nx,ny,nr);
+    gr.addColorStop(0,"rgba("+n[2]+",0.13)");gr.addColorStop(1,"rgba("+n[2]+",0)");
+    ctx.fillStyle=gr;ctx.fillRect(0,0,view.w,view.h);});
   bgStars.forEach(s=>{ctx.globalAlpha=0.35+0.3*Math.sin(now/900+s.p);
     ctx.fillStyle="#cfe0ff";ctx.beginPath();ctx.arc(s.x*view.w,s.y*view.h,s.s,0,6.29);ctx.fill();});
   ctx.globalAlpha=1;
@@ -770,6 +856,11 @@ function render(now){
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(px,py,pw,ph,18);else ctx.rect(px,py,pw,ph);
   ctx.fill();ctx.stroke();
+  ctx.restore();
+  /* 棋盘内星座水印：目标星座 faint 铺底，抽得越多越亮 */
+  ctx.save();ctx.globalAlpha=0.16+0.3*(G.tracks.length?G.removed/G.tracks.length:0);
+  drawConstellation(ctx,CONSTELLATIONS[G.constIdx],
+    {x:px+pw*0.14,y:py+ph*0.1},pw*0.72,ph*0.8,G.tracks.length?G.removed/G.tracks.length:0,false);
   ctx.restore();
   /* 星图网格点 */
   ctx.fillStyle="rgba(120,150,230,0.35)";
@@ -795,6 +886,7 @@ function render(now){
       G.particles.push({x:tp[0],y:tp[1],vx:(Math.random()-0.5)*1.1,vy:(Math.random()-0.5)*1.1,
         life:0.7,col:"#ffe9a8",r:1.4+Math.random()*1.8});}});
   /* 粒子 */
+  if(G.particles.length>240)G.particles.splice(0,G.particles.length-240);
   G.particles=G.particles.filter(p=>p.life>0);
   G.particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.03;p.life-=0.022;
     ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;
@@ -813,12 +905,28 @@ function render(now){
     ctx.shadowColor="rgba(255,180,0,.8)";ctx.shadowBlur=10;ctx.fillStyle=f.col;
     const sc=p<0.22?0.6+0.4*(p/0.22)*1.25:1.1-0.1*Math.min(1,(p-0.22)/0.2);
     ctx.translate(f.x,f.y-p*38);ctx.scale(sc,sc);ctx.fillText(f.txt,0,0);ctx.restore();});
+  if(G.screen==="game"&&G.alive.size===1&&!G.over){ /* 最后一根：全屏暗角聚焦 */
+    const vg=ctx.createRadialGradient(view.w/2,view.h/2,view.w*0.18,view.w/2,view.h/2,view.h*0.62);
+    vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,10,0.62)");
+    ctx.fillStyle=vg;ctx.fillRect(0,0,view.w,view.h);
+    if(!G.heartT||now-G.heartT>950){G.heartT=now;AudioSys.play("heart");}}
   const finished=G.anims.filter(a=>now-a.t0>=a.dur);
   if(finished.length){G.anims=G.anims.filter(a=>now-a.t0<a.dur);
     finished.forEach(()=>afterRemove());}
 }
 
 /* ============ 交互 ============ */
+function findBlocker(t,end){
+  const dir=end==="head"?headDir(t):tailDir(t);
+  const start=end==="head"?t.cells[t.cells.length-1]:t.cells[0];
+  let x=start[0]+dir[0],y=start[1]+dir[1];
+  while(x>=-2&&y>=-2&&x<=42&&y<=42){
+    const hit=G.tracks.find(o=>G.alive.has(o.id)&&o.cells.some(c=>c[0]===x&&c[1]===y));
+    if(hit)return hit;
+    x+=dir[0];y+=dir[1];
+  }
+  return null;
+}
 function tryPull(t,end){
   if(G.over||G.paused||!G.alive.has(t.id))return "busy";
   if(isBlocked(G.tracks,G.alive,t,end)){
@@ -827,6 +935,9 @@ function tryPull(t,end){
     G.lastWrong={id:t.id,t:nowMs};
     G.mistakes++;G.combo=0;G.lastColor=-1;
     G.shake={id:t.id,t0:performance.now()};
+    const blocker=findBlocker(t,end);
+    if(blocker&&blocker.id!==t.id){G.blockerId=blocker.id;G.blockerUntil=performance.now()+1100;
+      G.flash[blocker.id]=performance.now();}
     G.screenShake={t0:performance.now()};
     const hp=cellXY(t.cells[t.cells.length-1]);
     G.ripples.push({x:hp[0],y:hp[1],t0:performance.now(),col:"#ff5d7d"});
@@ -834,9 +945,9 @@ function tryPull(t,end){
     AudioSys.play("wrong");
     if(navigator.vibrate)navigator.vibrate(35);
     if(G.penalty){G.durability--;updateHUD();
-      $("tip").textContent=G.durability>0?"被挡住了！先抽它前面的光轨（耐久 -1）":"耐久耗尽";
+      $("tip").textContent=G.durability>0?("被"+(blocker?COLOR_NAMES[blocker.color]+"色":"前面")+"光轨挡住了，先抽闪白的那根（耐久 -1）"):"耐久耗尽";
       if(G.durability<=0){const rid=G.runId;setTimeout(()=>{if(rid===G.runId)failLevel();},420);}
-    }else $("tip").textContent="被挡住了，先抽它前面的光轨";
+    }else $("tip").textContent="被"+(blocker?COLOR_NAMES[blocker.color]+"色":"前面")+"光轨挡住了，先抽闪白的那根";
     return "blocked";
   }
   const prevLit=G.tracks.length?(G.removed)/G.tracks.length:0;
@@ -852,11 +963,27 @@ function tryPull(t,end){
   G.bestComboRun=Math.max(G.bestComboRun,G.combo);
   const gain=100+(G.combo-1)*60;G.score+=gain;
   if(G.combo>=2){showCombo(COLOR_NAMES[t.color]+"色连锁 ×"+G.combo+"  +"+gain);
-    G.litDur=420+G.combo*70;}
+    G.litDur=420+G.combo*70;if(G.combo>=3){AudioSys.play("chain");
+      if(navigator.vibrate)navigator.vibrate(18);
+      for(let i=0;i<22;i++)G.particles.push({x:view.w/2+(Math.random()-0.5)*view.w*0.7,
+        y:110+Math.random()*40,vx:(Math.random()-0.5)*2.4,vy:0.6+Math.random()*1.6,
+        life:1,col:COLORS[Math.floor(Math.random()*6)],r:2+Math.random()*2.6});}}
+  if(G.combo>=4)unlockAch("chain4");
+  if(G.combo>=6)unlockAch("chain6");
+  if(end==="tail"&&t.bi){save.tailPulls++;unlockAch("bidi");persist();}
+  /* 教学引导与高潮提示 */
+  if(G.alive.size===1){$("tip").textContent="只剩最后一根线了——你敢点吗？";AudioSys.play("last");
+    if(navigator.vibrate)navigator.vibrate([30,40,30]);}
+  else if(G.alive.size===3)$("tip").textContent="只剩 3 根，星座就要亮了！";
+  else if(G.alive.size===2)$("tip").textContent="只剩 2 根，稳住！";
+  else if(G.mode==="level"&&G.level===1&&G.removed===1)$("tip").textContent="抽出来了！继续找箭头前方没被挡住的";
+  else if(G.mode==="level"&&G.level===2&&G.combo===1)$("tip").textContent="小技巧：接着抽同一种颜色，连锁加分更多";
+  else if(G.mode==="level"&&G.level===3&&G.removed===2)$("tip").textContent="第 4 关起开始扣耐久，先看准再点";
   AudioSys.play("pull",{combo:G.combo});AudioSys.play("star");
   spawnParticles(t,end);
   const geom=trackGeom(t,end);
-  const dur=Math.round(Math.max(360,Math.min(500,320+geom.total/view.cell*36)));
+  let dur=Math.round(Math.max(360,Math.min(500,320+geom.total/view.cell*36)));
+  if(G.alive.size===0)dur=Math.round(dur*1.45); /* 最后一根放慢，仪式感拉满 */
   G.anims.push({id:t.id,end:end,t0:performance.now(),dur,geom});
   const headPt=cellXY(end==="tail"?t.cells[0]:t.cells[t.cells.length-1]);
   G.ripples.push({x:headPt[0],y:headPt[1],t0:performance.now(),col:COLORS[t.color]});
@@ -874,21 +1001,47 @@ function afterRemove(){
   const anyFree=G.tracks.some(t=>G.alive.has(t.id)&&isFree(t));
   if(!anyFree){
     G.over=true;AudioSys.play("fail");
-    $("failDesc").textContent="星图卡住了：剩下的 "+G.alive.size+" 根光轨互相挡住。换个顺序再试一次吧。";
+    $("failTitle").textContent="星图卡住了";
+    $("failBar").style.width=(G.tracks.length?Math.round(G.removed/G.tracks.length*100):0)+"%";
+    $("failDesc").textContent="剩下的 "+G.alive.size+" 根光轨互相挡住。换个顺序再试一次吧，星图不变。";
+    $("btnContinue").classList.add("hidden");
     showModal("scrFail");
   }
 }
 function winLevel(){
-  G.over=true;
+  G.over=true;pendingAch=[];
   const bonus=(G.penalty?G.durability*100:0)+Math.max(0,300-Math.floor(G.elapsed)*2);
   G.score+=bonus;updateHUD();
-  if(G.mode==="daily"){save.dailyDone=todayKey();save.dailyBest=Math.max(save.dailyBest,G.score);}
-  else{if(!save.completed.includes(G.level))save.completed.push(G.level);
+  const stars=G.mistakes===0?3:(G.mistakes<=2?2:1);
+  const prevBest=G.mode==="daily"?save.dailyBest:(save.best[G.level]||0);
+  G.newRecord=prevBest>0&&G.score>prevBest;
+  save.totalWins++;
+  if(G.mode==="endless"){save.endlessBest=Math.max(save.endlessBest,G.level);}
+  if(G.mode==="daily"){
+    const key=todayKey();
+    if(save.dailyLast!==key){const y=new Date();y.setDate(y.getDate()-1);
+      const yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+      save.dailyStreak=save.dailyLast===yk?save.dailyStreak+1:1;save.dailyLast=key;}
+    save.dailyDone=key;save.dailyBest=Math.max(save.dailyBest,G.score);
+    unlockAch("daily");if(save.dailyStreak>=3)unlockAch("streak3");
+  }else if(G.mode==="level"){if(!save.completed.includes(G.level))save.completed.push(G.level);
   save.unlocked=Math.max(save.unlocked,Math.min(15,G.level+1));
-  save.best[G.level]=Math.max(save.best[G.level]||0,G.score);}
+  save.best[G.level]=Math.max(save.best[G.level]||0,G.score);
+  save.stars[G.level]=Math.max(save.stars[G.level]||0,stars);
+  if(G.cfg.hub)unlockAch("hub");}
   save.bestCombo=Math.max(save.bestCombo,G.bestComboRun);
+  unlockAch("first");
+  if(G.mistakes===0)unlockAch("zero");
+  if(G.elapsed<=60)unlockAch("speed");
+  if(save.completed.length>=10)unlockAch("collect10");
+  if(save.completed.length>=15)unlockAch("all15");
+  if(totalStars()>=30)unlockAch("stars30");
   persist();
   AudioSys.play("win");
+  if(navigator.vibrate)navigator.vibrate([40,60,40,60,90]);
+  for(let i=0;i<70;i++)G.particles.push({x:view.w/2+(Math.random()-0.5)*view.w*0.85,
+    y:view.h*0.32,vx:(Math.random()-0.5)*4.2,vy:-1.5-Math.random()*2.6,
+    life:1.25,col:COLORS[Math.floor(Math.random()*6)],r:2+Math.random()*3});
   const cx=CONSTELLATIONS[G.constIdx];
   $("winTitle").textContent=cx.name+" 点亮！";
   const wc=$("winCanvas").getContext("2d");
@@ -898,18 +1051,29 @@ function winLevel(){
     wc.beginPath();wc.arc(r()*440,r()*340,r()*1.8+0.4,0,6.29);wc.fill();}
   wc.globalAlpha=1;
   drawConstellation(wc,cx,{x:50,y:30},340,280,1,true);
-  const stars=G.mistakes===0?3:(G.mistakes<=2?2:1);
-  $("winStars").innerHTML=[0,1,2].map(i=>'<span style="animation-delay:'+(0.15+i*0.22)+'s"'+
+  $("winStars").innerHTML=[0,1,2].map(i=>'<span style="animation-delay:'+(0.05+i*0.16)+'s"'+
     (i<stars?"":' class="dim"')+">✦</span>").join("");
   const m=Math.floor(G.elapsed/60),s=Math.floor(G.elapsed%60);
-  $("winScore").innerHTML="得分 <b>"+G.score+"</b> · 用时 "+m+":"+(s<10?"0":"")+s+
+  const rating=stars===3?"完美解结！":stars===2?"漂亮！再冲一次三星？":"点亮了！零失误能拿三星";
+  $("winScore").innerHTML=rating+"<br>得分 <b>"+G.score+"</b> · 用时 "+m+":"+(s<10?"0":"")+s+
     " · 最高连锁 ×"+G.bestComboRun+(G.mistakes?" · 点错 "+G.mistakes+" 次":" · 零失误");
-  $("btnNext").textContent=G.mode==="daily"?"完成 · 回主页":G.level>=15?"全部通关 · 回主页":"下一关";
+  $("winRecord").classList.toggle("hidden",!G.newRecord);
+  const newAch=pendingAch.map(id=>ACHIEVEMENTS.find(a=>a.id===id)).filter(Boolean);
+  $("winAch").innerHTML=newAch.length?newAch.map(a=>"成就解锁 · "+a.name).join("<br>"):"";
+  if(newAch.length)AudioSys.play("ach");
+  $("btnNext").textContent=G.mode==="daily"?"完成 · 回主页":G.mode==="endless"?"下一轮 · 更难":
+    G.level>=15?"全部通关 · 回主页":"下一关 · "+CONSTELLATIONS[G.level].name;
   const rid=G.runId;setTimeout(()=>{if(rid===G.runId){G.displayScore=G.score;updateHUD();showModal("scrWin");}},420);
 }
 function failLevel(){
   if(G.over)return;G.over=true;AudioSys.play("fail");
-  $("failDesc").textContent=(G.removed===0?"还没抽出光轨耐久就耗尽了。":"只剩 "+G.alive.size+" 根光轨了。")+"记住：先抽箭头前方没被挡住的，同色连抽还有连锁加分。";
+  const pct=G.tracks.length?Math.round(G.removed/G.tracks.length*100):0;
+  $("failTitle").textContent=G.alive.size<=2?"就差最后一根！":pct>=60?"就差一点！":"星图还没解开";
+  $("failBar").style.width=pct+"%";
+  $("failDesc").textContent="已抽出 "+G.removed+" / "+G.tracks.length+" 根（"+pct+"%），还剩 "+G.alive.size+
+    " 根。记住：先抽箭头前方没被挡住的，同色连抽还有连锁加分。"+
+    (G.continueUsed?"点「再来一局」马上重试，星图不变。":"可以借一颗星续命接着抽（每局一次），或再来一局重新规划。");
+  $("btnContinue").classList.toggle("hidden",G.continueUsed);
   showModal("scrFail");
 }
 function distToSeg(px,py,a,b){
@@ -951,19 +1115,29 @@ $("btnPlay").onclick=()=>{AudioSys.play("click");startLevel(Math.min(save.unlock
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
 function startDaily(){
   const key=todayKey(),seed=parseInt(key.replace(/-/g,""))||1;
-  const adv=save.completed.includes(11),hubOk=save.completed.includes(12);
+  const adv=save.completed.includes(6),hubOk=save.completed.includes(9);
   startLevel(11,{mode:"daily",seedSalt:seed,
     cfg:{n:adv?11:8,cols:8,rows:10,minL:3,maxL:5,bi:adv?2:0,hub:hubOk?1:0},
     constIdx:seed%15});
 }
 $("btnDaily").onclick=()=>{AudioSys.play("click");startDaily();};
+function startEndless(round,seed){
+  round=round||1;
+  const n=Math.min(14,7+round);
+  G.endlessSeed=seed||(Date.now()%100000+round*131);
+  startLevel(round,{mode:"endless",seedSalt:G.endlessSeed,
+    cfg:{n,cols:8,rows:10,minL:3,maxL:round>=4?6:5,bi:round>=2?Math.min(4,round):0,hub:round>=3?Math.min(2,round-2):0},
+    constIdx:(round*7+3)%15});
+}
+$("btnEndless").onclick=()=>{AudioSys.play("click");startEndless(1);};
+function restartCurrent(){G.mode==="daily"?startDaily():G.mode==="endless"?startEndless(G.level,G.endlessSeed):startLevel(G.level);}
 $("btnLevels").onclick=()=>{AudioSys.play("click");showScreen("levels");};
 $("btnAlbum").onclick=()=>{AudioSys.play("click");showScreen("album");};
 $("btnHow").onclick=()=>{AudioSys.play("click");showScreen("how");};
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{AudioSys.play("click");showScreen("home");});
 $("btnSound").onclick=()=>AudioSys.setSound(!save.sound);
 $("btnSound2").onclick=()=>AudioSys.setSound(!save.sound);
-$("btnRestart").onclick=()=>{AudioSys.play("click");G.mode==="daily"?startDaily():startLevel(G.level);};
+$("btnRestart").onclick=()=>{AudioSys.play("click");restartCurrent();};
 $("btnHint").onclick=()=>{
   if(G.over||G.paused)return;
   if(G.hints>=3){$("tip").textContent="本关提示已用完，靠自己啦";return;}
@@ -981,7 +1155,7 @@ $("btnHint").onclick=()=>{
   $("tip").textContent="提示：白色发光的"+COLOR_NAMES[t.color]+"色光轨可以抽"+dirTxt+"（-20分，剩"+(3-G.hints)+"次）";
   AudioSys.play("click");updateHUD();};
 function doPause(){if(G.over||G.alive.size===0)return;G.paused=true;
-  $("pauseDesc").textContent=(G.mode==="daily"?"每日挑战":"第 "+G.level+" 关")+" · "+CONSTELLATIONS[G.constIdx].name+
+  $("pauseDesc").textContent=(G.mode==="daily"?"每日挑战":G.mode==="endless"?"无尽第 "+G.level+" 轮":"第 "+G.level+" 关")+" · "+CONSTELLATIONS[G.constIdx].name+
     " · 已抽 "+G.removed+" / "+G.tracks.length+" 根";
   showModal("scrPause");}
 $("btnPause").onclick=()=>{AudioSys.play("click");
@@ -989,13 +1163,63 @@ $("btnPause").onclick=()=>{AudioSys.play("click");
   if(G.anims.length){G.pauseQueued=true;$("tip").textContent="抽完这根就暂停…";return;}
   doPause();};
 $("btnResume").onclick=()=>{G.paused=false;$("scrPause").classList.add("hidden");AudioSys.play("click");};
-$("btnPauseRestart").onclick=()=>{$("scrPause").classList.add("hidden");G.mode==="daily"?startDaily():startLevel(G.level);};
+$("btnPauseRestart").onclick=()=>{$("scrPause").classList.add("hidden");restartCurrent();};
 $("btnPauseHome").onclick=goHome;
 $("btnNext").onclick=()=>{$("scrWin").classList.add("hidden");$("scrPause").classList.add("hidden");G.paused=false;
-  if(G.mode==="daily"||G.level>=15)goHome();else startLevel(G.level+1);};
-$("btnWinReplay").onclick=()=>{$("scrWin").classList.add("hidden");G.mode==="daily"?startDaily():startLevel(G.level);};
+  if(G.mode==="daily"||(G.mode==="level"&&G.level>=15))goHome();
+  else if(G.mode==="endless")startEndless(G.level+1);
+  else startLevel(G.level+1);};
+$("btnWinReplay").onclick=()=>{$("scrWin").classList.add("hidden");restartCurrent();};
 $("btnWinHome").onclick=goHome;
-$("btnRetry").onclick=()=>{$("scrFail").classList.add("hidden");G.mode==="daily"?startDaily():startLevel(G.level);};
+function makeShareCard(){
+  const cv=document.createElement("canvas");cv.width=750;cv.height=1000;
+  const c=cv.getContext("2d");
+  const bg=c.createLinearGradient(0,0,0,1000);bg.addColorStop(0,"#16204a");bg.addColorStop(1,"#060b1e");
+  c.fillStyle=bg;c.fillRect(0,0,750,1000);
+  const r=mulberry32(7);c.fillStyle="#cfe0ff";
+  for(let i=0;i<160;i++){c.globalAlpha=0.25+r()*0.65;c.beginPath();c.arc(r()*750,r()*1000,r()*2.4+0.5,0,6.29);c.fill();}
+  c.globalAlpha=1;c.textAlign="center";
+  c.fillStyle="#ffffff";c.font="900 74px sans-serif";c.fillText("光轨解结",375,120);
+  c.fillStyle="#ffd166";c.font="700 34px sans-serif";c.fillText("只剩最后一根线，你敢点吗？",375,178);
+  const cx=CONSTELLATIONS[G.constIdx];
+  drawConstellation(c,cx,{x:135,y:220},480,400,1,true);
+  const st=G.mistakes===0?3:(G.mistakes<=2?2:1);
+  c.fillStyle="#ffd166";c.font="900 64px sans-serif";c.fillText("✦".repeat(st),375,712);
+  c.fillStyle="#ffffff";c.font="800 40px sans-serif";
+  c.fillText((G.mode==="daily"?"每日挑战":G.mode==="endless"?"无尽星图第 "+G.level+" 轮":"第 "+G.level+" 关")+" · 点亮"+cx.name,375,782);
+  c.fillStyle="#c7d4ff";c.font="400 34px sans-serif";
+  c.fillText("得分 "+G.score+" · 最高连锁 ×"+G.bestComboRun,375,842);
+  c.fillStyle="#9fb4e8";c.font="400 28px sans-serif";
+  c.fillText("抽出缠绕的光轨，点亮整片星座",375,930);
+  return cv;
+}
+$("btnShare").onclick=async()=>{AudioSys.play("click");
+  const cx=CONSTELLATIONS[G.constIdx];
+  const st=G.mistakes===0?3:(G.mistakes<=2?2:1);
+  const txt="《光轨解结》"+(G.mode==="daily"?"每日挑战":G.mode==="endless"?"无尽星图第 "+G.level+" 轮":"第 "+G.level+" 关")+"点亮"+cx.name+"！"+"✦".repeat(st)+
+    " 得分 "+G.score+"，最高连锁 ×"+G.bestComboRun+"。只剩最后一根线，你敢点吗？";
+  try{if(navigator.share){await navigator.share({title:"光轨解结",text:txt});return;}}catch(e){}
+  /* 优先分享战绩图片卡，不支持则下载图片+复制文案 */
+  try{const cv=makeShareCard();
+    const blob=await new Promise(res=>cv.toBlob(res,"image/png"));
+    if(blob&&navigator.canShare){const file=new File([blob],"guang-gui-jie-jie.png",{type:"image/png"});
+      if(navigator.canShare({files:[file]})){await navigator.share({title:"光轨解结",text:txt,files:[file]});return;}}
+    if(blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+      a.download="guang-gui-jie-jie.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      $("btnShare").textContent="战绩图已保存";setTimeout(()=>$("btnShare").textContent="分享战绩",2000);return;}
+  }catch(e){}
+  let copied=false;
+  try{await navigator.clipboard.writeText(txt);copied=true;}catch(e){}
+  if(!copied){try{const ta=document.createElement("textarea");ta.value=txt;
+    ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+    ta.focus();ta.select();copied=document.execCommand("copy");ta.remove();}catch(e){}}
+  $("btnShare").textContent=copied?"战绩已复制":"复制失败";
+  setTimeout(()=>$("btnShare").textContent="分享战绩",1800)};
+$("btnContinue").onclick=()=>{AudioSys.play("ach");
+  G.continueUsed=true;G.over=false;G.durability=1;G.mistakes=Math.max(0,G.mistakes-1);
+  $("scrFail").classList.add("hidden");updateHUD();
+  $("tip").textContent="借星续命！耐久 1，小心点——先看闪白提示";};
+$("btnRetry").onclick=()=>{$("scrFail").classList.add("hidden");restartCurrent();};
 $("btnFailHome").onclick=goHome;
 
 /* ============ 主页主视觉（程序化星图光轨） ============ */
@@ -1024,7 +1248,7 @@ function drawHomeArt(){
     const dir=[Math.sign(b[0]-a[0]),Math.sign(b[1]-a[1])];
     const saveCell=view.cell;view.cell=44;arrowHead(ctx,b,dir,COLORS[d.c]);view.cell=saveCell;
   });
-  drawConstellation(ctx,CONSTELLATIONS[8],{x:215,y:18},170,140,1,true);
+  drawConstellation(ctx,CONSTELLATIONS[8],{x:430,y:16},140,112,1,true);
 }
 
 /* ============ 启动 ============ */
