@@ -11,7 +11,7 @@
   body{background:#060b1e;color:#eef2ff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
   #app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;background:#0a1128}
   /* HUD */
-  #hud{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+  #hud{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;width:82%}
   #hud .lvl{font-size:17px;font-weight:800;letter-spacing:.5px}
   #hud .cname{font-size:12px;color:#9fb4e8}
   #hud .sp{flex:1}
@@ -36,17 +36,18 @@
   .modalWrap:not(.hidden) .modal{animation:modalPop .42s cubic-bezier(.2,1.4,.4,1)}
   .stars span{display:inline-block;animation:starPop .55s cubic-bezier(.2,1.6,.4,1) both}
   h1.logo{animation:logoFloat 3.2s ease-in-out infinite}
-  #tip{text-align:center;font-size:13px;color:#c7d4ff;padding:2px 16px 4px;min-height:22px}
+  #tip{text-align:center;font-size:13px;color:#c7d4ff;padding:2px 16px 4px;min-height:22px;width:82%}
   #boardWrap{flex:1;position:relative;min-height:0}
   #board{position:absolute;inset:0;width:100%;height:100%;display:block}
   #fx{position:fixed;inset:0;width:100vw;height:100dvh;display:block;pointer-events:none;z-index:4}
-  #bar{display:flex;gap:10px;padding:8px 14px calc(12px + env(safe-area-inset-bottom))}
+  /* 安全区适配: 按钮避开底部20%/右侧18%遮挡区(推荐流文案/互动栏) */
+  #bar{display:flex;gap:10px;padding:8px 14px calc(20dvh + env(safe-area-inset-bottom));width:82%}
   .btn{flex:1;background:#1b2a63;color:#eef2ff;border:1px solid #35489c;border-radius:14px;padding:12px 0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
   .btn:active{transform:scale(.93);background:#24377e;box-shadow:0 0 18px rgba(76,201,240,.45)}
   .btn.primary{background:#ffb703;color:#3a2600;border-color:#ffb703}
   .btn.primary:active{background:#f5a800}
   /* overlays */
-  .overlay{position:absolute;inset:0;background:#0a1128;z-index:10;display:flex;flex-direction:column;align-items:center;padding:28px 22px calc(20px + env(safe-area-inset-bottom));overflow-y:auto}
+  .overlay{position:absolute;inset:0;background:#0a1128;z-index:10;display:flex;flex-direction:column;align-items:center;padding:28px calc(18vw + 12px) calc(20dvh + env(safe-area-inset-bottom)) 22px;overflow-y:auto}
   .hidden{display:none!important}
   #homeArt{width:min(300px,80vw);height:auto}
   h1.logo{font-size:44px;font-weight:900;letter-spacing:6px;margin-top:6px;color:#fff}
@@ -82,33 +83,46 @@
   .progBar i{display:block;height:100%;background:linear-gradient(90deg,#4cc9f0,#ffd166);border-radius:999px;transition:width .5s ease}
   .how{width:100%;max-width:340px;margin-top:14px;font-size:15px;line-height:1.9;color:#dbe4ff}
   .how b{color:#ffd166}
-  .modalWrap{position:absolute;inset:0;background:rgba(4,7,20,.72);z-index:20;display:flex;align-items:center;justify-content:center;padding:22px}
+  .modalWrap{position:absolute;inset:0;background:rgba(4,7,20,.72);z-index:20;display:flex;align-items:center;justify-content:center;padding:22px calc(18vw + 12px) calc(20dvh + 12px) 22px}
   .modal{background:#111b40;border:1px solid #35489c;border-radius:22px;width:100%;max-width:330px;padding:24px 22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
   .modal h2{font-size:26px;font-weight:900;letter-spacing:2px}
   .modal .desc{color:#c7d4ff;font-size:14px;line-height:1.7;margin-top:8px}
   .modal .menu{margin-top:18px}
-  #winCanvas{width:220px;height:170px;margin:10px auto 0;display:block}
-  .stars{font-size:30px;letter-spacing:6px;color:#ffd166;margin-top:6px}
+  #winCanvas{width:176px;height:136px;margin:6px auto 0;display:block}
+  .stars{font-size:24px;letter-spacing:6px;color:#ffd166;margin-top:4px}
   .stars .dim{color:#3d4a7a}
   .scoreLine{font-size:15px;color:#dbe4ff;margin-top:6px}
   .scoreLine b{color:#ffd166;font-size:20px}
-  .backRow{width:100%;max-width:340px;margin-top:20px;position:sticky;bottom:0;background:#0a1128;padding:10px 0 4px}
+  .backRow{width:100%;max-width:340px;margin-top:20px;background:transparent;padding:10px 0 4px}
+  .tabs{display:flex;gap:8px;width:100%;max-width:340px;margin-top:14px}
+  .tab{flex:1;background:#16204a;color:#9fb4e8;border:1px solid #35489c;border-radius:12px;padding:10px 0;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+  .tab.on{background:#ffb703;color:#3a2600;border-color:#ffb703}
+  .regionSel{width:100%;background:#0a1128;border:1px solid #35489c;border-radius:14px;color:#fff;padding:13px 16px;font-size:16px;font-family:inherit;outline:none;margin-top:10px}
+  #regionHonor{width:100%;max-width:340px;margin-top:14px;background:#2a2110;border:1px solid #ffb703;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.8;text-align:center}
   .backRow .btn{width:100%}
   .rankList{width:100%;max-width:340px;margin-top:14px;display:flex;flex-direction:column;gap:8px}
   .rankRow{display:flex;align-items:center;gap:10px;background:#111b40;border:1px solid #2a3a7a;border-radius:14px;padding:10px 14px;font-size:14px}
   .rankRow.me{border-color:#ffb703;background:#2a2110;box-shadow:0 0 16px rgba(255,183,3,.35)}
   .rankRow .no{font-weight:900;color:#ffd166;width:30px}
-  .rankRow .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rankRow .nm{flex:1;min-width:64px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rankRow .meta{flex-shrink:1;text-align:right}
   .rankRow .sc{font-weight:900;color:#fff}
   .rankRow .meta{color:#9fb4e8;font-size:12px}
   .nickInput{width:100%;background:#0a1128;border:1px solid #35489c;border-radius:14px;color:#fff;
     padding:13px 16px;font-size:16px;text-align:center;font-family:inherit;outline:none}
   .nickInput:focus{border-color:#ffb703}
-  #homeArt{width:min(248px,72vw)}
-  h1.logo{font-size:38px}
-  .menu{margin-top:16px;gap:10px}
+  #homeArt{width:min(158px,48vw)}
+  h1.logo{font-size:32px;margin-top:2px}
+  .menu{margin-top:12px;gap:8px}
+  .menu .btn{padding:9px 0;font-size:15px}
+  .hook{margin-top:4px}.sub{margin-top:4px}
   .overlay{padding-top:16px}
   #hud .lvl,#hud .cname,.pill{white-space:nowrap}
+  @media (max-height:640px){
+    #homeArt{width:min(104px,36vw)}h1.logo{font-size:26px}.hook{font-size:14px}
+    .sub{font-size:12px;line-height:1.45}.menu{gap:6px;margin-top:8px}
+    .menu .btn{padding:7px 0;font-size:14px}
+  }
   @media (max-width:360px){
     #hud{gap:5px;padding:8px 8px 4px}
     #hud .lvl{font-size:15px}
@@ -155,10 +169,11 @@
         <button class="btn" id="btnAlbum">星座册</button>
       </div>
       <div class="row2">
-        <button class="btn" id="btnRank">无尽排行榜</button>
+        <button class="btn" id="btnRank">排行榜</button>
         <button class="btn" id="btnHow">玩法说明</button>
       </div>
       <div class="row2">
+        <button class="btn" id="btnRegion">地区：未选</button>
         <button class="btn" id="btnSound2">声音开</button>
       </div>
     </div>
@@ -168,7 +183,7 @@
   <!-- LEVELS -->
   <div class="overlay hidden" id="scrLevels">
     <h2 class="ptitle">选择关卡</h2>
-    <div class="sub">通关解锁下一关，星星与分数是你的最佳纪录</div>
+    <div class="sub" id="levelsSub">通关解锁下一关，星星与分数是你的最佳纪录</div>
     <div class="grid15" id="levelGrid"></div>
     <div class="backRow"><button class="btn" data-back>返回</button></div>
   </div>
@@ -186,11 +201,35 @@
 
   <!-- RANK -->
   <div class="overlay hidden" id="scrRank">
-    <h2 class="ptitle">无尽排行榜</h2>
-    <div class="sub">本地排行榜 · 同一种子星图、同 3 条命、同限时<br>排名：得分高者胜，同分比轮次，再比用时短</div>
+    <h2 class="ptitle">排行榜</h2>
+    <div class="sub" id="rankDesc">本地排行榜（本机成绩）· 真全网/地区在线排行需后端，接口已预留</div>
+    <div class="tabs">
+      <button class="tab on" id="tabEndless">无尽榜</button>
+      <button class="tab" id="tabDaily">每日榜</button>
+    </div>
+    <div class="tabs" style="margin-top:8px">
+      <button class="tab on" id="tabNational">全国榜</button>
+      <button class="tab" id="tabRegion">同地区榜</button>
+      <button class="tab hidden" id="tabProvince">省份榜</button>
+    </div>
+    <div id="regionHonor"></div>
     <div class="rankList" id="rankList"></div>
     <div class="sub" id="rankEmpty" style="margin-top:18px"></div>
     <div class="backRow"><button class="btn" data-back>返回</button></div>
+  </div>
+
+  <!-- REGION -->
+  <div class="modalWrap hidden" id="scrRegion">
+    <div class="modal">
+      <h2>你来自哪里？</h2>
+      <div class="desc">选好省份城市，排行榜就能看同地区排名，<br>每日挑战按省份竞赛、每日结算。<br>只存在本机，可随时修改。</div>
+      <div class="menu">
+        <select class="regionSel" id="selProvince"></select>
+        <select class="regionSel" id="selCity"></select>
+        <button class="btn primary" id="btnRegionSave">就代表这里出战</button>
+        <button class="btn" id="btnRegionSkip">暂不选</button>
+      </div>
+    </div>
   </div>
 
   <!-- HOW -->
@@ -203,7 +242,10 @@
       <p><b>4. 双向轨</b>：第 6 关起出现两头都有箭头的光轨，点哪一端，就从哪一端抽出。</p>
       <p><b>5. 枢纽星</b>：第 9 关起，带金色星标的光轨是枢纽星，抽走它会让相邻光轨的箭头顺时针转 90 度，局面随之改变。</p>
       <p><b>6. 无尽星图</b>：只有 3 条命，点错、超时、死局各扣 1 命，命尽结束。星图不断生成、难度递增，每轮限时递减。所有人同一种子星图、同命数、同样限时，公平冲榜；提示每轮 3 次、每次 -20 分。</p>
-      <p><b>7. 点亮星座</b>：抽完所有光轨，星座就会完整亮起并收入收集册。主页还有每日挑战，每天一局固定星图，可重玩冲分。</p>
+      <p><b>7. 点亮星座</b>：抽完所有光轨，星座就会完整亮起并收入收集册。</p>
+      <p><b>8. 主线无限关</b>：前 30 关点亮 30 座星座，之后程序生成无限新关、难度持续递进；每天还会新增解锁关卡，越玩越多。</p>
+      <p><b>9. 每日挑战 15 关</b>：每天固定种子生成 15 关一组，所有人同题；进度自动保存，跨天刷新新题，昨日成绩保留。通关总分进每日榜，并按省份竞赛、每日结算省份排名。</p>
+      <p><b>10. 地区竞赛</b>：主页选好省份城市，排行榜可切换全国榜/同地区榜；当前为本地榜（本机成绩），真全网排行需后端上线后开启。</p>
     </div>
     <div class="backRow"><button class="btn" data-back>返回</button></div>
   </div>
@@ -300,7 +342,22 @@ const CONSTELLATIONS=[
  {name:"衔环座",pts:[[.5,.1],[.82,.32],[.82,.68],[.5,.9],[.18,.68],[.18,.32],[.5,.5]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[6,3]]},
  {name:"踏浪座",pts:[[.1,.6],[.28,.35],[.45,.55],[.62,.3],[.8,.5],[.92,.28],[.55,.8],[.3,.88]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,7]]},
  {name:"守夜座",pts:[[.5,.08],[.68,.3],[.88,.28],[.72,.52],[.8,.8],[.5,.66],[.2,.8],[.28,.52],[.12,.28],[.32,.3]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,0]]},
- {name:"天街座",pts:[[.15,.85],[.3,.6],[.25,.35],[.45,.18],[.65,.3],[.6,.58],[.78,.75],[.88,.45],[.5,.85]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[5,8],[1,8]]}
+ {name:"天街座",pts:[[.15,.85],[.3,.6],[.25,.35],[.45,.18],[.65,.3],[.6,.58],[.78,.75],[.88,.45],[.5,.85]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[5,8],[1,8]]},
+ {name:"沧海座",pts:[[.1,.55],[.28,.35],[.45,.55],[.62,.35],[.8,.55],[.92,.4],[.5,.82],[.28,.88]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,7],[7,0]]},
+ {name:"昆仑座",pts:[[.12,.85],[.32,.4],[.5,.65],[.68,.25],[.88,.85],[.5,.88]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[2,5]]},
+ {name:"星槎座",pts:[[.15,.7],[.4,.7],[.62,.45],[.85,.45],[.7,.2],[.45,.32],[.28,.88],[.62,.88]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,1],[1,6],[6,7],[7,2]]},
+ {name:"扶摇座",pts:[[.5,.9],[.38,.62],[.6,.45],[.4,.28],[.62,.12],[.85,.3],[.18,.45]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[3,6]]},
+ {name:"望海座",pts:[[.2,.85],[.2,.4],[.45,.25],[.7,.4],[.7,.85],[.45,.62]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[1,5],[3,5]]},
+ {name:"织云座",pts:[[.15,.3],[.4,.18],[.65,.3],[.88,.2],[.75,.55],[.5,.45],[.28,.6],[.5,.85]],edges:[[0,1],[1,2],[2,3],[2,4],[4,5],[5,6],[6,0],[5,7]]},
+ {name:"逐日座",pts:[[.1,.8],[.3,.55],[.5,.65],[.68,.4],[.88,.5],[.78,.18],[.55,.28]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]},
+ {name:"听涛座",pts:[[.12,.45],[.32,.62],[.5,.42],[.7,.62],[.9,.45],[.62,.85],[.35,.88]],edges:[[0,1],[1,2],[2,3],[3,4],[3,5],[5,6],[6,1]]},
+ {name:"归墟座",pts:[[.5,.12],[.8,.35],[.72,.72],[.5,.9],[.28,.72],[.2,.35],[.5,.5],[.5,.12]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[6,3],[5,6],[1,6]]},
+ {name:"瑶台座",pts:[[.25,.85],[.25,.5],[.5,.35],[.75,.5],[.75,.85],[.5,.65],[.5,.12]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[2,6],[5,2]]},
+ {name:"沧浪座",pts:[[.08,.62],[.26,.38],[.44,.6],[.6,.34],[.78,.56],[.94,.36],[.52,.85]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[4,6]]},
+ {name:"寒山座",pts:[[.18,.88],[.35,.5],[.5,.72],[.66,.32],[.85,.88],[.5,.9]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]]},
+ {name:"星野座",pts:[[.15,.2],[.38,.35],[.6,.18],[.85,.38],[.68,.62],[.42,.58],[.2,.75],[.5,.88],[.82,.85]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[5,6],[5,7],[4,8]]},
+ {name:"长庚座",pts:[[.5,.08],[.62,.38],[.92,.42],[.68,.62],[.76,.92],[.5,.74],[.24,.92],[.32,.62],[.08,.42],[.38,.38]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,0]]},
+ {name:"太一座",pts:[[.5,.1],[.78,.3],[.85,.62],[.62,.88],[.35,.88],[.15,.6],[.25,.28],[.5,.5]],edges:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[0,7],[7,3],[5,7],[1,7]]}
 ];
 /* 关卡配置：轨数/网格/长度/双向轨数 */
 const LEVELS=[
@@ -318,12 +375,40 @@ const LEVELS=[
  {n:12,cols:8,rows:10,minL:3,maxL:5,bi:2,hub:1},
  {n:12,cols:8,rows:10,minL:4,maxL:6,bi:3,hub:1},
  {n:13,cols:8,rows:10,minL:3,maxL:5,bi:3,hub:2},
- {n:14,cols:8,rows:10,minL:3,maxL:5,bi:4,hub:2}
+ {n:14,cols:8,rows:10,minL:3,maxL:5,bi:4,hub:2},
+ {n:13,cols:8,rows:10,minL:3,maxL:5,bi:3,hub:2,turn:0.8},
+ {n:13,cols:9,rows:10,minL:3,maxL:5,bi:4,hub:2,turn:0.8},
+ {n:14,cols:9,rows:10,minL:3,maxL:5,bi:4,hub:2,turn:0.82},
+ {n:14,cols:9,rows:11,minL:3,maxL:6,bi:4,hub:2,turn:0.82},
+ {n:14,cols:9,rows:11,minL:4,maxL:5,bi:5,hub:2,turn:0.84},
+ {n:15,cols:9,rows:11,minL:3,maxL:5,bi:5,hub:2,turn:0.84},
+ {n:15,cols:9,rows:11,minL:3,maxL:6,bi:5,hub:3,turn:0.85},
+ {n:15,cols:9,rows:11,minL:4,maxL:5,bi:5,hub:3,turn:0.85},
+ {n:15,cols:9,rows:11,minL:3,maxL:5,bi:6,hub:3,turn:0.86},
+ {n:16,cols:9,rows:11,minL:3,maxL:5,bi:5,hub:2,turn:0.86},
+ {n:16,cols:9,rows:11,minL:3,maxL:5,bi:6,hub:3,turn:0.87},
+ {n:16,cols:9,rows:11,minL:3,maxL:6,bi:6,hub:3,turn:0.87},
+ {n:16,cols:9,rows:11,minL:3,maxL:5,bi:6,hub:2,turn:0.88},
+ {n:16,cols:9,rows:11,minL:3,maxL:5,bi:6,hub:3,turn:0.88},
+ {n:16,cols:9,rows:11,minL:3,maxL:6,bi:7,hub:3,turn:0.9}
 ];
+/* 主线无限递进: 30关后程序生成, 难度持续上升后封顶轮换; 每日新增解锁关卡 */
+const MAIN_BASE=30,MAIN_EPOCH="2026-12-25";
+function mainCap(){const t=new Date(todayKey()),e=new Date(MAIN_EPOCH);
+  const days=Math.max(0,Math.floor((t-e)/86400000));return MAIN_BASE+days;}
+function levelCfg(lv){if(lv<=LEVELS.length)return LEVELS[lv-1];
+  const k=lv-LEVELS.length;
+  return{n:Math.min(16,14+Math.floor(k/6)),cols:9,rows:11,
+    minL:k%3===0?4:3,maxL:k%2?6:5,bi:Math.min(7,5+Math.floor(k/4)),
+    hub:Math.min(3,2+Math.floor(k/8)),turn:Math.min(0.9,0.86+k*0.004)};}
+function constFor(lv){return (lv-1)%CONSTELLATIONS.length;}
+function effUnlocked(){const mc=save.completed.length?Math.max(...save.completed):0;
+  return Math.min(mainCap(),Math.max(save.unlocked,mc+1));}
 /* ============ 存档 ============ */
 const SAVE_KEY="guangGuiJieJie.v1";
 let save={unlocked:1,completed:[],best:{},bestCombo:0,sound:true,dailyDone:"",dailyBest:0,
-  stars:{},ach:[],dailyStreak:0,dailyLast:"",totalWins:0,tailPulls:0,endlessBest:0,nickname:"",endlessBoard:[]};
+  stars:{},ach:[],dailyStreak:0,dailyLast:"",totalWins:0,tailPulls:0,endlessBest:0,nickname:"",endlessBoard:[],
+  region:null,regionAsked:false,dailySet:null,dailyHistory:{},dailyBoard:[]};
 const ACHIEVEMENTS=[
  {id:"first",name:"初次点亮",desc:"点亮第一座星座"},
  {id:"zero",name:"一尘不染",desc:"零失误通关任意一关"},
@@ -334,9 +419,9 @@ const ACHIEVEMENTS=[
  {id:"daily",name:"今日星图",desc:"完成一次每日挑战"},
  {id:"streak3",name:"三日观星",desc:"每日挑战连续完成 3 天"},
  {id:"collect10",name:"星图收藏家",desc:"点亮 10 座星座"},
- {id:"stars30",name:"满星之路",desc:"累计获得 30 颗星"},
+ {id:"stars30",name:"满星之路",desc:"累计获得 60 颗星"},
  {id:"speed",name:"闪电解结",desc:"60 秒内通关任意一关"},
- {id:"all15",name:"天街巡礼",desc:"点亮全部 15 座星座"}
+ {id:"all15",name:"天街巡礼",desc:"点亮全部 30 座星座"}
 ];
 function totalStars(){return Object.values(save.stars||{}).reduce((a,b)=>a+b,0);}
 let pendingAch=[];
@@ -346,20 +431,46 @@ function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catc
 /* 排行榜：当前为本地榜（单文件无后端，做不到真全网排行，不造假数据）。
    预留在线接口：后端就绪后 submit 改为 POST /api/scores，
    数据格式 {name,score,rounds,time,combo,date,seedVersion}，list 改为 GET /api/scores?mode=endless&limit=10。 */
+/* 省市列表(主要省市, 省份竞赛按省结算) */
+const REGIONS="北京:北京|天津:天津|上海:上海|重庆:重庆|河北:石家庄,唐山,保定,邯郸|山西:太原,大同,运城|辽宁:沈阳,大连,鞍山|吉林:长春,吉林,延边|黑龙江:哈尔滨,大庆,齐齐哈尔|江苏:南京,苏州,无锡,常州,南通,徐州|浙江:杭州,宁波,温州,嘉兴,绍兴|安徽:合肥,芜湖,蚌埠|福建:福州,厦门,泉州,漳州|江西:南昌,赣州,九江|山东:济南,青岛,烟台,潍坊,临沂|河南:郑州,洛阳,开封,南阳|湖北:武汉,宜昌,襄阳|湖南:长沙,株洲,湘潭,衡阳|广东:广州,深圳,东莞,佛山,珠海,汕头,中山|广西:南宁,柳州,桂林|海南:海口,三亚|四川:成都,绵阳,德阳,乐山|贵州:贵阳,遵义|云南:昆明,大理,丽江,曲靖|西藏:拉萨,日喀则|陕西:西安,咸阳,宝鸡|甘肃:兰州,天水|青海:西宁,海东|宁夏:银川,吴忠|新疆:乌鲁木齐,喀什,伊犁|内蒙古:呼和浩特,包头,鄂尔多斯|香港:香港|澳门:澳门|台湾:台北,高雄,台中".split("|").map(x=>{const a=x.split(":");return{p:a[0],cities:a[1].split(",")};});
+function regionText(r){return r?(r.province+(r.city&&r.city!==r.province?" · "+r.city:"")):"未选地区";}
+/* 排行榜: 本地榜(单文件无后端, 不造假)。在线接口预留:
+   submit -> POST /api/scores {name,score,rounds,time,combo,date,seedVersion,mode,region:{province,city}}
+   list -> GET /api/scores?mode=endless|daily&scope=national|province&province=广东&date=2026-12-25
+   省份每日结算 -> GET /api/scores/provinces?date=昨日 返回各省总分/人数/最高分排名。 */
 const Leaderboard={
   cmp(a,b){return b.score-a.score||b.rounds-a.rounds||a.time-b.time;},
-  list(){return (save.endlessBoard||[]).slice().sort(this.cmp).slice(0,10);},
-  submit(entry){save.endlessBoard=(save.endlessBoard||[]).concat([entry]).sort(this.cmp).slice(0,50);
-    persist();const idx=this.list().indexOf(entry);return idx>=0?idx+1:0;}
+  board(mode){return mode==="daily"?(save.dailyBoard||[]):(save.endlessBoard||[]);},
+  list(mode,scope){let l=this.board(mode||"endless").slice();
+    if(mode==="daily")l=l.filter(e=>e.date===todayKey());
+    if(scope==="region"&&save.region)l=l.filter(e=>e.region&&e.region.province===save.region.province);
+    return l.sort(this.cmp).slice(0,10);},
+  submit(entry,mode){const key=mode==="daily"?"dailyBoard":"endlessBoard";
+    save[key]=(save[key]||[]).concat([entry]).sort(this.cmp).slice(0,100);
+    persist();const idx=this.list(mode||"endless").indexOf(entry);return idx>=0?idx+1:0;},
+  /* 省份聚合(本地数据): 按省汇总总分/条数/最高分 */
+  provinces(mode,date){const map={};
+    this.board(mode).forEach(e=>{if(date&&e.date!==date)return;
+      const p=e.region&&e.region.province;if(!p)return;
+      if(!map[p])map[p]={province:p,total:0,count:0,best:0};
+      map[p].total+=e.score;map[p].count++;map[p].best=Math.max(map[p].best,e.score);});
+    return Object.values(map).sort((a,b)=>b.total-a.total||b.best-a.best);}
 };
 function escHtml(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function fmtTime(sec){const m=Math.floor(sec/60),s=Math.floor(sec%60);return m+":"+(s<10?"0":"")+s;}
-function rankRowsHtml(list,meEntry){
+function rankRowsHtml(list,meEntry,mode){
   if(!list.length)return "";
   return list.map((e,i)=>'<div class="rankRow'+(meEntry&&e===meEntry?" me":"")+'">'+
-    '<span class="no">'+(i+1)+'</span><span class="nm">'+escHtml(e.name)+'</span>'+
-    '<span class="meta">'+e.rounds+'轮 · '+fmtTime(e.time)+'<br>'+escHtml(e.date)+'</span>'+
+    '<span class="no">'+(i+1)+'</span><span class="nm">'+escHtml(e.name)+
+    (e.region?' <span class="meta">'+escHtml(regionText(e.region))+'</span>':"")+'</span>'+
+    '<span class="meta">'+(mode==="daily"?("15关 · "+(e.stars||0)+"星"):e.rounds+"轮")+' · '+fmtTime(e.time)+'<br>'+escHtml(e.date)+'</span>'+
     '<span class="sc">'+e.score+'</span></div>').join("");
+}
+function provinceRowsHtml(list){
+  return list.map((e,i)=>'<div class="rankRow'+(save.region&&e.province===save.region.province?" me":"")+'">'+
+    '<span class="no">'+(i+1)+'</span><span class="nm">'+escHtml(e.province)+'</span>'+
+    '<span class="meta">'+e.count+' 条成绩 · 最高 '+e.best+'</span>'+
+    '<span class="sc">'+e.total+'</span></div>').join("");
 }
 
 /* ============ 关卡生成（求解器保证有解） ============ */
@@ -442,7 +553,7 @@ function allStatesSafe(tracks){
   return true;
 }
 function genLevel(lv,seedSalt,cfgOverride){
-  const cfg=cfgOverride||LEVELS[lv-1];
+  const cfg=cfgOverride||levelCfg(lv);
   for(let attempt=0;attempt<400;attempt++){
     const rng=mulberry32(lv*1000003+attempt*7919+(seedSalt||0));
     const occ=new Set(),tracks=[];let ok=true;
@@ -573,7 +684,7 @@ const G={screen:"home",level:1,constIdx:0,mode:"level",runId:0,lastWrong:{id:-1,
   score:0,combo:0,lastColor:-1,bestComboRun:0,mistakes:0,hints:0,
   durability:3,penalty:true,elapsed:0,lastTick:0,paused:false,over:false,
   anims:[],particles:[],floaters:[],ripples:[],shake:null,screenShake:null,flash:{},
-  hintId:-1,hintUntil:0,removed:0,free0:0,pauseQueued:false,continueUsed:false,blockerId:-1,blockerUntil:0,displayScore:0,litFrom:0,litTo:0,litT0:0,litDur:450,pendingDead:false,endlessLimit:0,endlessTimeLeft:0,roundsCleared:0,eoEntry:null};
+  hintId:-1,hintUntil:0,removed:0,free0:0,pauseQueued:false,continueUsed:false,blockerId:-1,blockerUntil:0,displayScore:0,litFrom:0,litTo:0,litT0:0,litDur:450,pendingDead:false,endlessLimit:0,endlessTimeLeft:0,roundsCleared:0,eoEntry:null,dailyStage:0,dailyBase:null,rankMode:"endless",rankScope:"national"};
 const board=$("board"),bctx=board.getContext("2d");
 const fx=$("fx"),fctx=fx.getContext("2d");
 let view={w:0,h:0,cell:40,ox:0,oy:0,dpr:1,appW:0,appH:0,fxOffX:0,fxOffY:0};
@@ -582,7 +693,7 @@ const bgStars=[];{const r=mulberry32(42);for(let i=0;i<140;i++)bgStars.push({x:r
 function startLevel(lv,opts){
   opts=opts||{};
   let gen=genLevel(lv,opts.seedSalt||0,opts.cfg);
-  if(!gen&&opts.cfg){ /* 兜底: 确定性换种子重试并逐步放宽, 所有人同序列, 永不空棋盘死局 */
+  if(!gen){const baseCfg=opts.cfg||levelCfg(lv);opts.cfg=baseCfg; /* 兜底: 确定性换种子重试并逐步放宽, 所有人同序列, 永不空棋盘死局 */
     for(let k=1;k<=10&&!gen;k++){
       const cfg2=Object.assign({},opts.cfg);
       if(k>=4)cfg2.maxFree=(cfg2.maxFree||3)+1;
@@ -592,7 +703,7 @@ function startLevel(lv,opts){
     }
   }
   if(!gen){$("tip").textContent="关卡生成失败，请重试";return;}
-  G.level=lv;G.mode=opts.mode||"level";G.constIdx=(opts.constIdx!=null?opts.constIdx:lv-1);G.cfg=gen.cfg;G.tracks=gen.tracks;G.solution=gen.solution;G.free0=gen.free0;
+  G.level=lv;G.mode=opts.mode||"level";G.constIdx=(opts.constIdx!=null?opts.constIdx:constFor(lv));G.dailyStage=opts.dailyStage||0;G.dailyBase=opts.dailyBase||null;G.cfg=gen.cfg;G.tracks=gen.tracks;G.solution=gen.solution;G.free0=gen.free0;
   G.alive=new Set(gen.tracks.map(t=>t.id));
   const carry=opts.carry||{};
   G.score=carry.score||0;G.combo=0;G.lastColor=-1;G.bestComboRun=carry.bestComboRun||0;
@@ -607,9 +718,9 @@ function startLevel(lv,opts){
   $("scrWin").classList.add("hidden");$("scrFail").classList.add("hidden");$("scrEndlessOver").classList.add("hidden");
   $("scrPause").classList.add("hidden");
   showScreen("game");resize();
-  $("hudLvl").textContent=G.mode==="daily"?"每日挑战":G.mode==="endless"?"无尽 · 第 "+lv+" 轮":"第 "+lv+" 关";
-  $("hudC").textContent=CONSTELLATIONS[G.constIdx].name+(G.cfg.hub?" · 枢纽星":G.cfg.bi?" · 双向轨":"");
-  $("tip").textContent=G.mode==="daily"?"今日星图：抽完所有光轨点亮星座":
+  $("hudLvl").textContent=G.mode==="daily"?"每日 "+G.dailyStage+" / 15":G.mode==="endless"?"无尽 · 第 "+lv+" 轮":"第 "+lv+" 关";
+  $("hudC").textContent=CONSTELLATIONS[G.constIdx].name+(G.mode==="level"&&lv>30?" · 续章":"")+(G.cfg.hub?" · 枢纽星":G.cfg.bi?" · 双向轨":"");
+  $("tip").textContent=G.mode==="daily"?"每日挑战第 "+G.dailyStage+" / 15 关：同题竞赛，为"+(save.region?save.region.province:"你的省份")+"争分":
     G.mode==="endless"?"无尽第 "+lv+" 轮 · 限时 "+G.endlessLimit+" 秒 · 命剩 "+G.durability+"：点错/超时扣命":
     lv===1?"点一条没被挡住的光轨，把它抽出来":
     lv<=3?"找没被挡住的光轨，前 3 关点错不扣耐久":
@@ -650,28 +761,72 @@ function showScreen(name){
   if(name==="rank")refreshRank();
 }
 function refreshHome(){
-  $("btnPlay").textContent=save.completed.length?"继续游戏 · 第 "+Math.min(save.unlocked,15)+" 关":"开始游戏";
-  $("homeProg").innerHTML="已点亮星座 "+save.completed.length+" / 15 · 星星 "+totalStars()+" / 45 · 成就 "+save.ach.length+" / "+ACHIEVEMENTS.length+
+  const cap=mainCap(),lit=Math.min(save.completed.filter(x=>x<=30).length,30);
+  $("btnPlay").textContent=save.completed.length?"继续游戏 · 第 "+effUnlocked()+" 关":"开始游戏";
+  $("homeProg").innerHTML="已点亮星座 "+lit+" / 30 · 星星 "+totalStars()+" · 成就 "+save.ach.length+" / "+ACHIEVEMENTS.length+
+    "<br>主线已解锁至第 "+cap+" 关 · 明日新增第 "+(cap+1)+" 关（持续更新）"+
     (save.bestCombo?"<br>最高连锁 ×"+save.bestCombo:"")+(save.dailyBest?" · 每日最佳 "+save.dailyBest:"")+
-    (save.dailyStreak>=1?" · 每日连续 "+save.dailyStreak+" 天":"")+(save.endlessBest?" · 无尽最佳 "+save.endlessBest+" 轮":"")+((save.endlessBoard||[]).length?" · 无尽榜首 "+Leaderboard.list()[0].score+" 分":"");
-  $("btnDaily").textContent=save.dailyDone===todayKey()?"每日挑战 · 已完成":"每日挑战";
+    (save.dailyStreak>=1?" · 每日连续 "+save.dailyStreak+" 天":"")+(save.endlessBest?" · 无尽最佳 "+save.endlessBest+" 轮":"");
+  const ds=dailySetToday();
+  $("btnDaily").textContent=ds.done?"每日挑战 · 已完成15关":ds.stage>1?"每日挑战 · 继续 "+ds.stage+" / 15":"每日挑战 · 15关";
+  $("btnRegion").textContent="地区："+regionText(save.region);
 }
 function refreshRank(){
-  const list=Leaderboard.list();
-  $("rankList").innerHTML=rankRowsHtml(list,null);
-  $("rankEmpty").textContent=list.length?"这是本机排行榜，成绩只来自你自己的无尽对局。":"还没有成绩——去无尽星图冲第一局，榜首就是你。";
+  const mode=G.rankMode,scope=G.rankScope;
+  $("tabEndless").classList.toggle("on",mode==="endless");
+  $("tabDaily").classList.toggle("on",mode==="daily");
+  $("tabProvince").classList.toggle("hidden",mode!=="daily");
+  $("tabNational").classList.toggle("on",scope==="national");
+  $("tabRegion").classList.toggle("on",scope==="region");
+  $("tabProvince").classList.toggle("on",scope==="province");
+  $("rankDesc").innerHTML=mode==="daily"
+    ?"每日挑战15关总分榜 · 本地榜（本机成绩）<br>省份榜按省汇总、每日结算；真全网排行需后端，接口已预留"
+    :"无尽本地榜 · 同一种子星图、同 3 条命、同限时<br>真全网/地区在线排行需后端，接口已预留";
+  /* 地区荣誉(本地数据诚实标注) */
+  const hon=$("regionHonor");
+  if(save.region){
+    const provs=Leaderboard.provinces(mode,mode==="daily"?todayKey():null);
+    const mine=provs.find(x=>x.province===save.region.province);
+    const rank=mine?provs.indexOf(mine)+1:0;
+    hon.innerHTML="<b>"+escHtml(regionText(save.region))+"</b> 出战中<br>"+
+      (mine?("本地记录："+escHtml(save.region.province)+"省总分 <b style='color:#ffd166'>"+mine.total+"</b> · 省份第 "+rank+" 名（"+mine.count+" 条成绩）")
+           :"本地暂无本省成绩——打一局为省份上分")+
+      "<br><span style='color:#9fb4e8;font-size:12px'>本地数据，非全网排名；后端上线后开启真地区竞赛</span>";
+  }else hon.innerHTML="还没选地区——回主页点「地区」选省份，开启同地区/省份竞赛";
+  if(mode==="daily"&&scope==="province"){
+    const today=Leaderboard.provinces("daily",todayKey());
+    const y=new Date();y.setDate(y.getDate()-1);
+    const yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+    const yest=Leaderboard.provinces("daily",yk);
+    $("rankList").innerHTML=(today.length?'<div class="sub">今日省份榜（实时汇总）</div>'+provinceRowsHtml(today):"")+
+      (yest.length?'<div class="sub" style="margin-top:10px">昨日结算 · '+yk+'</div>'+provinceRowsHtml(yest):"");
+    $("rankEmpty").textContent=today.length||yest.length?"省份总分=本机各成绩按省汇总；每日0点结算昨日榜。":"还没有每日成绩——完成今日15关，为你的省份拿下第一分。";
+    return;
+  }
+  const list=Leaderboard.list(mode,scope);
+  $("rankList").innerHTML=rankRowsHtml(list,null,mode);
+  $("rankEmpty").textContent=list.length
+    ?(scope==="region"?"同地区榜：只看"+(save.region?save.region.province:"本省")+"的本地成绩。":"这是本机排行榜，成绩只来自你自己的对局。")
+    :(scope==="region"&&!save.region?"先选地区，才能看同地区榜。":"还没有成绩——冲第一局，榜首就是你。");
 }
+$("tabEndless").onclick=()=>{G.rankMode="endless";if(G.rankScope==="province")G.rankScope="national";refreshRank();};
+$("tabDaily").onclick=()=>{G.rankMode="daily";refreshRank();};
+$("tabNational").onclick=()=>{G.rankScope="national";refreshRank();};
+$("tabRegion").onclick=()=>{G.rankScope="region";refreshRank();};
+$("tabProvince").onclick=()=>{G.rankScope="province";refreshRank();};
 function refreshLevels(){
+  $("levelsSub").textContent="主线持续更新：已开放至第 "+mainCap()+" 关，明日新增第 "+(mainCap()+1)+" 关";
   const g=$("levelGrid");g.innerHTML="";
-  for(let i=1;i<=15;i++){
+  const cap=mainCap();
+  for(let i=1;i<=cap;i++){
     const b=document.createElement("button");b.className="lvbtn";
-    if(i>save.unlocked){b.classList.add("lock");b.textContent="🔒";}
+    if(i>effUnlocked()){b.classList.add("lock");b.textContent="🔒";}
     else{const st=save.stars[i]||0;
       b.innerHTML=i+(st?'<span class="lvstars">'+"✦".repeat(st)+'<span style="color:#3d4a7a">'+"✦".repeat(3-st)+"</span></span>":"")+
         (save.best[i]?'<span class="lvbest">'+save.best[i]+"分</span>":"");}
     if(save.completed.includes(i))b.classList.add("done");
     if(save.best[i])b.title="最高分 "+save.best[i];
-    b.onclick=()=>{AudioSys.play("click");if(i<=save.unlocked)startLevel(i);};
+    b.onclick=()=>{AudioSys.play("click");if(i<=effUnlocked())startLevel(i);};
     g.appendChild(b);
   }
 }
@@ -706,7 +861,7 @@ function star4(ctx,x,y,r){ctx.beginPath();
     i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
   ctx.closePath();}
 function refreshAlbum(){
-  $("albumProg").textContent="已点亮 "+save.completed.length+" / 15 座星座";
+  $("albumProg").textContent="已点亮 "+Math.min(save.completed.filter(x=>x<=30).length,30)+" / 30 座星座";
   const g=$("albumGrid");g.innerHTML="";
   CONSTELLATIONS.forEach((cx,i)=>{
     const done=save.completed.includes(i+1);
@@ -738,8 +893,8 @@ function resize(){
   fx.width=Math.round(view.appW*view.dpr);fx.height=Math.round(view.appH*view.dpr);
   if(G.cfg){
     const topStrip=52;
-    view.cell=Math.min((r.width-28)/G.cfg.cols,(r.height-topStrip-16)/G.cfg.rows);
-    view.ox=(r.width-view.cell*G.cfg.cols)/2;
+    view.cell=Math.min((r.width*0.82-20)/G.cfg.cols,(r.height-topStrip-16)/G.cfg.rows);
+    view.ox=Math.max(6,(r.width*0.82-view.cell*G.cfg.cols)/2);
     view.oy=topStrip+(r.height-topStrip-view.cell*G.cfg.rows)/2;
   }
 }
@@ -1183,7 +1338,7 @@ function endlessGameOver(reason){
     G.roundsCleared+" 轮 · 用时 "+fmtTime(G.elapsed)+" · 最高连锁 ×"+G.bestComboRun;
   $("nickInput").value=save.nickname||"";
   $("btnSubmitScore").disabled=false;$("btnSubmitScore").textContent="提交成绩上榜";
-  $("eoRankList").innerHTML=rankRowsHtml(Leaderboard.list(),null);
+  $("eoRankList").innerHTML=rankRowsHtml(Leaderboard.list("endless"),null);
   showModal("scrEndlessOver");
 }
 function winLevel(){
@@ -1204,32 +1359,49 @@ function winLevel(){
     return;
   }
   G.over=true;pendingAch=[];
-  const bonus=(G.penalty?G.durability*100:0)+Math.max(0,300-Math.floor(G.elapsed)*2);
+  const base=G.dailyBase||{score:0,elapsed:0,mistakes:0};
+  const stageElapsed=G.mode==="daily"?G.elapsed-base.elapsed:G.elapsed;
+  const stageMistakes=G.mode==="daily"?G.mistakes-base.mistakes:G.mistakes;
+  G.stageMistakes=stageMistakes;
+  const bonus=(G.penalty?G.durability*100:0)+Math.max(0,300-Math.floor(stageElapsed)*2);
   G.score+=bonus;updateHUD();
-  const stars=G.mistakes===0?3:(G.mistakes<=2?2:1);
-  const prevBest=G.mode==="daily"?save.dailyBest:(save.best[G.level]||0);
+  const stars=stageMistakes===0?3:(stageMistakes<=2?2:1);
+  const dailyFinal=G.mode==="daily"&&G.dailyStage>=15;
+  const prevBest=dailyFinal?save.dailyBest:(G.mode==="level"?(save.best[G.level]||0):0);
   G.newRecord=prevBest>0&&G.score>prevBest;
   save.totalWins++;
-  if(G.mode==="endless"){save.endlessBest=Math.max(save.endlessBest,G.level);}
   if(G.mode==="daily"){
-    const key=todayKey();
-    if(save.dailyLast!==key){const y=new Date();y.setDate(y.getDate()-1);
-      const yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
-      save.dailyStreak=save.dailyLast===yk?save.dailyStreak+1:1;save.dailyLast=key;}
-    save.dailyDone=key;save.dailyBest=Math.max(save.dailyBest,G.score);
-    unlockAch("daily");if(save.dailyStreak>=3)unlockAch("streak3");
+    const key=todayKey(),ds=dailySetToday();
+    ds.scores[G.dailyStage]=G.score-base.score;ds.stars[G.dailyStage]=stars;
+    ds.times[G.dailyStage]=Math.round(stageElapsed);
+    ds.totalScore=G.score;ds.totalTime=Math.round(G.elapsed);ds.mistakes=G.mistakes;
+    ds.totalStars=Object.values(ds.stars).reduce((a,b)=>a+b,0);
+    if(G.dailyStage<15){ds.stage=G.dailyStage+1;}
+    else{ds.done=true;ds.stage=15;
+      if(save.dailyLast!==key){const y=new Date();y.setDate(y.getDate()-1);
+        const yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+        save.dailyStreak=save.dailyLast===yk?save.dailyStreak+1:1;save.dailyLast=key;}
+      save.dailyDone=key;save.dailyBest=Math.max(save.dailyBest,G.score);
+      save.dailyHistory[key]={score:G.score,time:Math.round(G.elapsed),stars:ds.totalStars,
+        region:save.region?Object.assign({},save.region):null};
+      const entry={name:save.nickname||"无名星手",score:G.score,rounds:15,
+        time:Math.round(G.elapsed),combo:G.bestComboRun,stars:ds.totalStars,date:key,
+        seedVersion:3,region:save.region?Object.assign({},save.region):null};
+      G.dailyRank=Leaderboard.submit(entry,"daily");G.dailyEntry=entry;
+      unlockAch("daily");if(save.dailyStreak>=3)unlockAch("streak3");}
+    save.dailySet=ds;
   }else if(G.mode==="level"){if(!save.completed.includes(G.level))save.completed.push(G.level);
-  save.unlocked=Math.max(save.unlocked,Math.min(15,G.level+1));
+  save.unlocked=Math.max(save.unlocked,Math.min(mainCap(),G.level+1));
   save.best[G.level]=Math.max(save.best[G.level]||0,G.score);
   save.stars[G.level]=Math.max(save.stars[G.level]||0,stars);
   if(G.cfg.hub)unlockAch("hub");}
   save.bestCombo=Math.max(save.bestCombo,G.bestComboRun);
   unlockAch("first");
-  if(G.mistakes===0)unlockAch("zero");
-  if(G.elapsed<=60)unlockAch("speed");
-  if(save.completed.length>=10)unlockAch("collect10");
-  if(save.completed.length>=15)unlockAch("all15");
-  if(totalStars()>=30)unlockAch("stars30");
+  if(stageMistakes===0)unlockAch("zero");
+  if(stageElapsed<=60)unlockAch("speed");
+  if(save.completed.filter(x=>x<=30).length>=10)unlockAch("collect10");
+  if(save.completed.filter(x=>x<=30).length>=30)unlockAch("all15");
+  if(totalStars()>=60)unlockAch("stars30");
   persist();
   AudioSys.play("win");
   if(navigator.vibrate)navigator.vibrate([40,60,40,60,90]);
@@ -1237,7 +1409,7 @@ function winLevel(){
     y:view.h*0.32,vx:(Math.random()-0.5)*4.2,vy:-1.5-Math.random()*2.6,
     life:1.25,col:COLORS[Math.floor(Math.random()*6)],r:2+Math.random()*3});
   const cx=CONSTELLATIONS[G.constIdx];
-  $("winTitle").textContent=cx.name+" 点亮！";
+  $("winTitle").textContent=G.mode==="daily"?(G.dailyStage>=15?"今日15关全点亮！":"每日第 "+G.dailyStage+" 关点亮！"):cx.name+" 点亮！";
   const wc=$("winCanvas").getContext("2d");
   wc.fillStyle="#0a1128";wc.fillRect(0,0,440,340);
   const r=mulberry32(G.level*7);
@@ -1250,13 +1422,16 @@ function winLevel(){
   const m=Math.floor(G.elapsed/60),s=Math.floor(G.elapsed%60);
   const rating=stars===3?"完美解结！":stars===2?"漂亮！再冲一次三星？":"点亮了！零失误能拿三星";
   $("winScore").innerHTML=rating+"<br>得分 <b>"+G.score+"</b> · 用时 "+m+":"+(s<10?"0":"")+s+
-    " · 最高连锁 ×"+G.bestComboRun+(G.mistakes?" · 点错 "+G.mistakes+" 次":" · 零失误");
+    " · 最高连锁 ×"+G.bestComboRun+(stageMistakes?" · 点错 "+stageMistakes+" 次":" · 零失误")+
+    (G.mode==="daily"?(G.dailyStage>=15?"<br>每日15关全部完成！总分已进每日榜"+(save.region?" · 为"+escHtml(save.region.province)+"省上分":"")+"<br>省份榜每日结算，排行榜里看省份排名"
+      :"<br>每日进度 "+G.dailyStage+" / 15 · 累计 "+G.score+" 分"):"");
   $("winRecord").classList.toggle("hidden",!G.newRecord);
   const newAch=pendingAch.map(id=>ACHIEVEMENTS.find(a=>a.id===id)).filter(Boolean);
   $("winAch").innerHTML=newAch.length?newAch.map(a=>"成就解锁 · "+a.name).join("<br>"):"";
   if(newAch.length)AudioSys.play("ach");
-  $("btnNext").textContent=G.mode==="daily"?"完成 · 回主页":G.mode==="endless"?"下一轮 · 更难":
-    G.level>=15?"全部通关 · 回主页":"下一关 · "+CONSTELLATIONS[G.level].name;
+  $("btnNext").textContent=G.mode==="daily"?(G.dailyStage>=15?"完成 · 看排行榜":"下一关 · 每日 "+(G.dailyStage+1)+" / 15"):
+    G.mode==="endless"?"下一轮 · 更难":
+    G.level>=mainCap()?"已到今日最新关 · 回主页":"下一关 · "+CONSTELLATIONS[constFor(G.level+1)].name;
   const rid=G.runId;setTimeout(()=>{if(rid===G.runId){G.displayScore=G.score;updateHUD();showModal("scrWin");}},300);
 }
 function failLevel(){
@@ -1306,14 +1481,43 @@ board.addEventListener("pointerdown",e=>{
 /* ============ 按钮 ============ */
 function goHome(){G.paused=false;G.over=false;$("scrPause").classList.add("hidden");
   $("scrWin").classList.add("hidden");$("scrFail").classList.add("hidden");$("scrEndlessOver").classList.add("hidden");showScreen("home");}
-$("btnPlay").onclick=()=>{AudioSys.play("click");startLevel(Math.min(save.unlocked,15));};
+$("btnPlay").onclick=()=>{AudioSys.play("click");startLevel(effUnlocked());};
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
-function startDaily(){
+/* 每日挑战: 每天固定种子15关一组, 所有人同题; 进度存档跨天刷新, 昨日成绩进history保留 */
+function dailySetToday(){
+  const key=todayKey();
+  if(!save.dailySet||save.dailySet.date!==key){
+    if(save.dailySet&&save.dailySet.date&&!save.dailyHistory[save.dailySet.date]&&save.dailySet.totalScore)
+      save.dailyHistory[save.dailySet.date]={score:save.dailySet.totalScore,time:save.dailySet.totalTime||0,
+        stars:save.dailySet.totalStars||0,region:save.region?Object.assign({},save.region):null,partial:!save.dailySet.done};
+    save.dailySet={date:key,stage:1,scores:{},stars:{},times:{},totalScore:0,totalTime:0,totalStars:0,done:false};
+    persist();
+  }
+  return save.dailySet;
+}
+function dailyCfg(stage){
+  const n=Math.min(15,7+Math.ceil(stage*0.55));
+  return{n,cols:stage>=9?9:8,rows:stage>=6?11:10,
+    minL:stage>=10?4:3,maxL:stage>=8?6:5,
+    turn:Math.min(0.88,0.7+stage*0.012),maxFree:stage<=3?3:2,
+    bi:stage>=4?Math.min(6,stage-2):0,hub:stage>=7?Math.min(3,stage-5):0};
+}
+function startDaily(stage,carry,base){
   const key=todayKey(),seed=parseInt(key.replace(/-/g,""))||1;
-  const adv=save.completed.includes(6),hubOk=save.completed.includes(9);
-  startLevel(11,{mode:"daily",seedSalt:seed,
-    cfg:{n:adv?11:8,cols:8,rows:10,minL:3,maxL:5,bi:adv?2:0,hub:hubOk?1:0},
-    constIdx:seed%15});
+  const ds=dailySetToday();
+  if(stage==null){ /* 主页入口: 已完成则重开冲分(保留最佳/历史), 否则续进度 */
+    if(ds.done){if(!confirm("今日15关已完成。重新挑战会刷新今日进度，榜单保留最佳。确定重打吗？")){
+        G.rankMode="daily";G.rankScope="province";showScreen("rank");return;}
+      save.dailySet={date:key,stage:1,scores:{},stars:{},times:{},totalScore:0,totalTime:0,totalStars:0,done:false};persist();stage=1;}
+    else stage=ds.stage;
+  }
+  const c=carry||(stage>1?{score:ds.totalScore,elapsed:ds.totalTime,
+    mistakes:ds.mistakes||0}:null);
+  const b=base||{score:c?c.score||0:0,elapsed:c?c.elapsed||0:0,mistakes:c&&c.mistakes||0};
+  startLevel(stage,{mode:"daily",dailyStage:stage,dailyBase:b,
+    seedSalt:seed*131+stage*1009,cfg:dailyCfg(stage),
+    carry:c?Object.assign({durability:3},c):{durability:3},
+    constIdx:(seed+stage*7)%CONSTELLATIONS.length});
 }
 $("btnDaily").onclick=()=>{AudioSys.play("click");startDaily();};
 const ENDLESS_SEED_VERSION=2;
@@ -1331,10 +1535,10 @@ function startEndless(round,carry){
       turn:Math.min(0.88,0.66+round*0.02),
       maxFree:round<=2?3:2,
       bi:round>=2?Math.min(5,round):0,hub:round>=3?Math.min(3,round-2):0},
-    constIdx:(round*7+3)%15});
+    constIdx:(round*7+3)%CONSTELLATIONS.length});
 }
 $("btnEndless").onclick=()=>{AudioSys.play("click");startEndless(1);};
-function restartCurrent(){G.mode==="daily"?startDaily():G.mode==="endless"?startEndless(1):startLevel(G.level);}
+function restartCurrent(){if(G.mode==="daily"){const b=G.dailyBase||{score:0,elapsed:0,mistakes:0};startDaily(G.dailyStage,{score:b.score,elapsed:b.elapsed,mistakes:b.mistakes,bestComboRun:0},b);}else if(G.mode==="endless")startEndless(1);else startLevel(G.level);}
 $("btnLevels").onclick=()=>{AudioSys.play("click");showScreen("levels");};
 $("btnAlbum").onclick=()=>{AudioSys.play("click");showScreen("album");};
 $("btnHow").onclick=()=>{AudioSys.play("click");showScreen("how");};
@@ -1345,11 +1549,12 @@ $("btnSubmitScore").onclick=()=>{
   save.nickname=name;
   const d=new Date(),date=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
   const entry={name,score:G.score,rounds:G.roundsCleared,time:Math.round(G.elapsed),
-    combo:G.bestComboRun,date,seedVersion:ENDLESS_SEED_VERSION};
+    combo:G.bestComboRun,date,seedVersion:ENDLESS_SEED_VERSION,
+    region:save.region?Object.assign({},save.region):null};
   const rank=Leaderboard.submit(entry);G.eoEntry=entry;
   $("btnSubmitScore").disabled=true;
   $("btnSubmitScore").textContent=rank?"已上榜 · 本地第 "+rank+" 名":"已记录（未进前十）";
-  $("eoRankList").innerHTML=rankRowsHtml(Leaderboard.list(),entry);
+  $("eoRankList").innerHTML=rankRowsHtml(Leaderboard.list("endless"),entry);
   AudioSys.play("ach");};
 $("btnEoRetry").onclick=()=>{AudioSys.play("click");startEndless(1);};
 $("btnEoHome").onclick=goHome;
@@ -1375,7 +1580,7 @@ $("btnHint").onclick=()=>{
   $("tip").textContent="提示：白色发光的"+COLOR_NAMES[t.color]+"色光轨可以抽"+dirTxt+"（-20分，剩"+(3-G.hints)+"次）";
   AudioSys.play("click");updateHUD();};
 function doPause(){if(G.over||G.alive.size===0)return;G.paused=true;
-  $("pauseDesc").textContent=(G.mode==="daily"?"每日挑战":G.mode==="endless"?"无尽第 "+G.level+" 轮":"第 "+G.level+" 关")+" · "+CONSTELLATIONS[G.constIdx].name+
+  $("pauseDesc").textContent=(G.mode==="daily"?"每日挑战 "+G.dailyStage+" / 15":G.mode==="endless"?"无尽第 "+G.level+" 轮":"第 "+G.level+" 关")+" · "+CONSTELLATIONS[G.constIdx].name+
     " · 已抽 "+G.removed+" / "+G.tracks.length+" 根";
   showModal("scrPause");}
 $("btnPause").onclick=()=>{AudioSys.play("click");
@@ -1386,7 +1591,10 @@ $("btnResume").onclick=()=>{G.paused=false;$("scrPause").classList.add("hidden")
 $("btnPauseRestart").onclick=()=>{$("scrPause").classList.add("hidden");restartCurrent();};
 $("btnPauseHome").onclick=goHome;
 $("btnNext").onclick=()=>{$("scrWin").classList.add("hidden");$("scrPause").classList.add("hidden");G.paused=false;
-  if(G.mode==="daily"||(G.mode==="level"&&G.level>=15))goHome();
+  if(G.mode==="daily"){if(G.dailyStage>=15){G.rankMode="daily";G.rankScope="province";showScreen("rank");}
+    else startDaily(G.dailyStage+1,{score:G.score,elapsed:G.elapsed,mistakes:G.mistakes,bestComboRun:G.bestComboRun},
+      {score:G.score,elapsed:G.elapsed,mistakes:G.mistakes});}
+  else if(G.mode==="level"&&G.level>=mainCap())goHome();
   else if(G.mode==="endless")startEndless(1);
   else startLevel(G.level+1);};
 $("btnWinReplay").onclick=()=>{$("scrWin").classList.add("hidden");restartCurrent();};
@@ -1407,11 +1615,11 @@ function makeShareCard(){
   c.fillStyle="#ffd166";c.font="900 64px sans-serif";c.fillText("✦".repeat(st),375,712);
   c.fillStyle="#ffffff";c.font="800 40px sans-serif";
   c.fillText(G.mode==="endless"?"无尽星图 · 过关 "+G.roundsCleared+" 轮":
-    (G.mode==="daily"?"每日挑战":"第 "+G.level+" 关")+" · 点亮"+cx.name,375,782);
+    (G.mode==="daily"?"每日挑战15关":"第 "+G.level+" 关")+" · 点亮"+cx.name,375,782);
   c.fillStyle="#c7d4ff";c.font="400 34px sans-serif";
   c.fillText("得分 "+G.score+(G.mode==="endless"?" · 用时 "+fmtTime(G.elapsed):"")+" · 最高连锁 ×"+G.bestComboRun,375,842);
   c.fillStyle="#9fb4e8";c.font="400 28px sans-serif";
-  c.fillText("抽出缠绕的光轨，点亮整片星座",375,930);
+  c.fillText((save.region?regionText(save.region)+" · ":"")+"抽出缠绕的光轨，点亮整片星座",375,930);
   return cv;
 }
 async function shareResult(){AudioSys.play("click");
@@ -1420,8 +1628,8 @@ async function shareResult(){AudioSys.play("click");
   const txt=G.mode==="endless"
     ?"《光轨解结》无尽星图：得分 "+G.score+"，过关 "+G.roundsCleared+" 轮，用时 "+fmtTime(G.elapsed)+
      "，最高连锁 ×"+G.bestComboRun+"。三条命，你能冲到第几轮？"
-    :"《光轨解结》"+(G.mode==="daily"?"每日挑战":"第 "+G.level+" 关")+"点亮"+cx.name+"！"+"✦".repeat(st)+
-     " 得分 "+G.score+"，最高连锁 ×"+G.bestComboRun+"。只剩最后一根线，你敢点吗？";
+    :"《光轨解结》"+(G.mode==="daily"?"每日挑战15关":"第 "+G.level+" 关")+"点亮"+cx.name+"！"+"✦".repeat(st)+
+     " 得分 "+G.score+"，最高连锁 ×"+G.bestComboRun+(save.region?"。"+regionText(save.region)+"出战，为省份争分！":"。只剩最后一根线，你敢点吗？");
   try{if(navigator.share){await navigator.share({title:"光轨解结",text:txt});return;}}catch(e){}
   /* 优先分享战绩图片卡，不支持则下载图片+复制文案 */
   try{const cv=makeShareCard();
@@ -1476,8 +1684,29 @@ function drawHomeArt(){
   drawConstellation(ctx,CONSTELLATIONS[8],{x:430,y:16},140,112,1,true);
 }
 
+/* ============ 地区选择 ============ */
+function fillRegionSelects(){
+  const sp=$("selProvince"),sc=$("selCity");
+  sp.innerHTML=REGIONS.map(r=>'<option value="'+r.p+'">'+r.p+"</option>").join("");
+  const cur=save.region?save.region.province:"广东";
+  sp.value=REGIONS.some(r=>r.p===cur)?cur:REGIONS[0].p;
+  const fillCities=()=>{const r=REGIONS.find(x=>x.p===sp.value)||REGIONS[0];
+    sc.innerHTML=r.cities.map(c=>'<option value="'+c+'">'+c+"</option>").join("");
+    if(save.region&&save.region.province===sp.value)sc.value=save.region.city;};
+  sp.onchange=fillCities;fillCities();
+}
+function openRegion(){fillRegionSelects();showModal("scrRegion");}
+$("btnRegion").onclick=()=>{AudioSys.play("click");openRegion();};
+$("btnRegionSave").onclick=()=>{
+  save.region={province:$("selProvince").value,city:$("selCity").value};
+  save.regionAsked=true;persist();
+  $("scrRegion").classList.add("hidden");AudioSys.play("ach");refreshHome();};
+$("btnRegionSkip").onclick=()=>{save.regionAsked=true;persist();
+  $("scrRegion").classList.add("hidden");AudioSys.play("click");};
+
 /* ============ 启动 ============ */
 syncSoundBtns();drawHomeArt();resize();showScreen("home");
+if(!save.region&&!save.regionAsked)setTimeout(()=>{if(G.screen==="home")openRegion();},600);
 requestAnimationFrame(render);
 
 </script>
