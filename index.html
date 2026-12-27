@@ -458,7 +458,8 @@ function totalStars(){return Object.values(save.stars||{}).reduce((a,b)=>a+b,0);
 let pendingAch=[];
 function unlockAch(id){if(!save.ach.includes(id)){save.ach.push(id);pendingAch.push(id);persist();}}
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&typeof s==="object")save=Object.assign(save,s);}catch(e){}
-function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+function cloudSyncText(){return (typeof OnlineRank!=='undefined'&&OnlineRank.enabled())?'☁ 在线榜已连':'本地榜 · 战绩码互通';}
+function persist(force){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}if(force&&typeof OnlineRank!=='undefined'&&OnlineRank.enabled())OnlineBoard.refresh&&OnlineBoard.refresh();}
 const HINT_DAILY_MAX=10;
 function hintLeft(){const d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
   if(!save.hintDay||save.hintDay.date!==key){save.hintDay={date:key,used:0};persist();}
@@ -540,7 +541,7 @@ const Leaderboard={version:0,updatedAt:Date.now(),
     return l.sort(this.cmp).slice(0,10);},
   submit(entry,mode){const key=mode==="daily"?"dailyBoard":"endlessBoard";
     save[key]=(save[key]||[]).concat([entry]).sort(this.cmp).slice(0,100);
-    persist();this.touch();OnlineRank.submit(entry,mode);const idx=this.list(mode||"endless").indexOf(entry);return idx>=0?idx+1:0;},
+    persist(true);this.touch();OnlineRank.submit(entry,mode);const idx=this.list(mode||"endless").indexOf(entry);return idx>=0?idx+1:0;},
   /* 省份聚合(本地数据): 按省汇总总分/条数/最高分 */
   provinces(mode,date){const map={};
     this.board(mode).forEach(e=>{if(date&&e.date!==date)return;
@@ -894,8 +895,8 @@ function refreshRank(){
   $("tabRegion").classList.toggle("on",scope==="region");
   $("tabProvince").classList.toggle("on",scope==="province");
   $("rankDesc").innerHTML=mode==="daily"
-    ?"每日挑战15关总分榜 · 本地榜（本机成绩）<br>省份榜按省汇总、每日结算；真全网排行需后端，接口已预留"
-    :"无尽本地榜 · 同一种子星图、同 3 条命、同限时<br>真全网/地区在线排行需后端，接口已预留";
+    ?"每日挑战15关总分榜 · "+cloudSyncText()+"<br>省份榜按省汇总、每日结算；擂主榜全员同榜（评论区晒分嵌入）"
+    :"无尽榜 · 同一种子星图、同 3 条命、同限时 · "+cloudSyncText()+"<br>擂主榜全员同榜；截图战绩码发评论区，下版嵌入";
   /* 地区荣誉(本地数据诚实标注) */
   const hon=$("regionHonor");
   if(save.region){
@@ -1188,7 +1189,8 @@ function drawTrack(ctx,t,now,anim){
     strokePath(ctx,pts,view.cell*0.56,"rgba(255,255,255,"+(0.75*f)+")",1);
   }
   ctx.shadowColor=col;ctx.shadowBlur=anim?20:14;
-  strokePath(ctx,pts,view.cell*0.46,col,0.08*alpha); /* 外发光: 霓虹管质感 */
+  strokePath(ctx,pts,view.cell*0.5,"rgba(3,6,20,0.55)",alpha); /* 深色衬边: 立体浮起 */
+  strokePath(ctx,pts,view.cell*0.46,col,0.14*alpha); /* 外发光: 霓虹管质感 */
   {const tp0=pts[0],hp0=pts[pts.length-1];
    const grd=ctx.createLinearGradient(tp0[0],tp0[1],hp0[0],hp0[1]);
    grd.addColorStop(0,col);grd.addColorStop(0.88,col);grd.addColorStop(1,"#ffffff");
@@ -1271,6 +1273,10 @@ function render(now){
     const gr=ctx.createRadialGradient(nx,ny,0,nx,ny,nr);
     gr.addColorStop(0,"rgba("+n[2]+",0.16)");gr.addColorStop(1,"rgba("+n[2]+",0)");
     ctx.fillStyle=gr;ctx.fillRect(0,0,view.w,view.h);});
+  [[0.12,'76,201,240',0.10],[0.3,'199,125,255',0.08]].forEach(a=>{ctx.save();ctx.translate(view.w/2,view.h*a[0]);ctx.rotate(-0.32);
+    const ag=ctx.createLinearGradient(0,-view.h*0.09,0,view.h*0.09);
+    ag.addColorStop(0,'rgba('+a[1]+',0)');ag.addColorStop(0.5,'rgba('+a[1]+','+a[2]+')');ag.addColorStop(1,'rgba('+a[1]+',0)');
+    ctx.fillStyle=ag;ctx.fillRect(-view.w,-view.h*0.09,view.w*2,view.h*0.18);ctx.restore();});
   bgStars.forEach(s=>{ctx.globalAlpha=0.35+0.3*Math.sin(now/900+s.p);
     ctx.fillStyle="#cfe0ff";ctx.beginPath();ctx.arc(s.x*view.w,s.y*view.h,s.s,0,6.29);ctx.fill();});
   ctx.globalAlpha=1;
@@ -1285,6 +1291,13 @@ function render(now){
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(px,py,pw,ph,18);else ctx.rect(px,py,pw,ph);
   ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  {const sheen=ctx.createLinearGradient(px,py,px+pw,py+ph);
+   sheen.addColorStop(0,"rgba(255,255,255,.09)");sheen.addColorStop(0.35,"rgba(255,255,255,0)");sheen.addColorStop(1,"rgba(76,201,240,.05)");
+   ctx.fillStyle=sheen;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(px,py,pw,ph,18);else ctx.rect(px,py,pw,ph);ctx.fill();}
+  ctx.strokeStyle="rgba(255,209,102,.55)";ctx.lineWidth=2.2;ctx.lineCap="round";
+  [[px+3,py+22,px+3,py+3,px+22,py+3],[px+pw-22,py+3,px+pw-3,py+3,px+pw-3,py+22],
+   [px+pw-3,py+ph-22,px+pw-3,py+ph-3,px+pw-22,py+ph-3],[px+22,py+ph-3,px+3,py+ph-3,px+3,py+ph-22]]
+   .forEach(q=>{ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q[2],q[3]);ctx.lineTo(q[4],q[5]);ctx.stroke();});
   ctx.strokeStyle="rgba(140,175,255,.16)";ctx.lineWidth=1;
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(px+5,py+5,pw-10,ph-10,14);else ctx.rect(px+5,py+5,pw-10,ph-10);
