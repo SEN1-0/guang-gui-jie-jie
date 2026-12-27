@@ -9,9 +9,9 @@
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{background:#060b1e;color:#eef2ff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-  #app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;background:#0a1128}
+  #app{max-width:430px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;background:#0a1128}
   /* HUD */
-  #hud{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;width:82%}
+  #hud{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px;width:80%}
   #hud .lvl{font-size:17px;font-weight:800;letter-spacing:.5px}
   #hud .cname{font-size:12px;color:#9fb4e8}
   #hud .sp{flex:1}
@@ -36,18 +36,19 @@
   .modalWrap:not(.hidden) .modal{animation:modalPop .42s cubic-bezier(.2,1.4,.4,1)}
   .stars span{display:inline-block;animation:starPop .55s cubic-bezier(.2,1.6,.4,1) both}
   h1.logo{animation:logoFloat 3.2s ease-in-out infinite}
-  #tip{text-align:center;font-size:13px;color:#c7d4ff;padding:2px 16px 4px;min-height:22px;width:82%}
+  #tip{text-align:center;font-size:13px;color:#c7d4ff;padding:2px 16px 4px;min-height:22px;width:80%}
   #boardWrap{flex:1;position:relative;min-height:0}
   #board{position:absolute;inset:0;width:100%;height:100%;display:block}
   #fx{position:fixed;inset:0;width:100vw;height:100dvh;display:block;pointer-events:none;z-index:4}
-  /* 安全区适配: 按钮避开底部20%/右侧18%遮挡区(推荐流文案/互动栏) */
-  #bar{display:flex;gap:10px;padding:8px 14px calc(20dvh + env(safe-area-inset-bottom));width:82%}
-  .btn{flex:1;background:#1b2a63;color:#eef2ff;border:1px solid #35489c;border-radius:14px;padding:12px 0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
+  /* 安全区适配 v3.4.1: 按钮避开底部22%/右侧20%(推荐流文案/互动栏18-20%+2%余量) */
+  #bar{display:flex;gap:10px;padding:8px 14px calc(22vh + env(safe-area-inset-bottom));width:80%}
+  #bar{padding-bottom:calc(22dvh + env(safe-area-inset-bottom))}
+  .btn{white-space:nowrap;flex:1;background:#1b2a63;color:#eef2ff;border:1px solid #35489c;border-radius:14px;padding:12px 0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
   .btn:active{transform:scale(.93);background:#24377e;box-shadow:0 0 18px rgba(76,201,240,.45)}
   .btn.primary{background:#ffb703;color:#3a2600;border-color:#ffb703}
   .btn.primary:active{background:#f5a800}
   /* overlays */
-  .overlay{position:absolute;inset:0;background:#0a1128;z-index:10;display:flex;flex-direction:column;align-items:center;padding:28px calc(18vw + 12px) calc(20dvh + env(safe-area-inset-bottom)) 22px;overflow-y:auto}
+  .overlay{position:absolute;inset:0;background:#0a1128;z-index:10;display:flex;flex-direction:column;align-items:center;padding:calc(16px + env(safe-area-inset-top)) calc(20vw + 10px) calc(22vh + env(safe-area-inset-bottom)) 18px;padding-bottom:calc(22dvh + env(safe-area-inset-bottom));overflow-y:auto}
   .hidden{display:none!important}
   #homeArt{width:min(300px,80vw);height:auto}
   h1.logo{font-size:44px;font-weight:900;letter-spacing:6px;margin-top:6px;color:#fff}
@@ -83,7 +84,7 @@
   .progBar i{display:block;height:100%;background:linear-gradient(90deg,#4cc9f0,#ffd166);border-radius:999px;transition:width .5s ease}
   .how{width:100%;max-width:340px;margin-top:14px;font-size:15px;line-height:1.9;color:#dbe4ff}
   .how b{color:#ffd166}
-  .modalWrap{position:absolute;inset:0;background:rgba(4,7,20,.72);z-index:20;display:flex;align-items:center;justify-content:center;padding:22px calc(18vw + 12px) calc(20dvh + 12px) 22px}
+  .modalWrap{position:absolute;inset:0;background:rgba(4,7,20,.72);z-index:20;display:flex;align-items:center;justify-content:center;padding:22px calc(20vw + 10px) calc(22vh + 12px) 18px;padding-bottom:calc(22dvh + 12px)}
   .modal{background:#111b40;border:1px solid #35489c;border-radius:22px;width:100%;max-width:330px;padding:24px 22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
   .modal h2{font-size:26px;font-weight:900;letter-spacing:2px}
   .modal .desc{color:#c7d4ff;font-size:14px;line-height:1.7;margin-top:8px}
@@ -116,12 +117,27 @@
   .menu{margin-top:12px;gap:8px}
   .menu .btn{padding:9px 0;font-size:15px}
   .hook{margin-top:4px}.sub{margin-top:4px}
-  .overlay{padding-top:16px}
   #hud .lvl,#hud .cname,.pill{white-space:nowrap}
   @media (max-height:640px){
     #homeArt{width:min(104px,36vw)}h1.logo{font-size:26px}.hook{font-size:14px}
     .sub{font-size:12px;line-height:1.45}.menu{gap:6px;margin-top:8px}
     .menu .btn{padding:7px 0;font-size:14px}
+  }
+  @media (max-height:500px){
+    #hud{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:2px}
+    #tip{min-height:16px;font-size:12px;padding-bottom:1px}
+    #bar{padding-top:4px}#bar .btn{padding:8px 0;font-size:14px}
+    #homeArt{width:min(72px,22vw)}h1.logo{font-size:22px}.sub{display:none}
+    .menu{gap:5px;margin-top:6px}.menu .btn{padding:6px 0;font-size:13px}
+    .hook{display:none}
+    #scrHome .menu{display:grid;grid-template-columns:1fr 1fr;max-width:540px;width:100%}
+    #btnPlay{grid-column:1/-1}.row2{display:contents}
+    .modalWrap{overflow-y:auto}.modal{margin:auto;padding:12px 16px;max-width:420px}
+    .modal h2{font-size:20px}.modal .desc{font-size:12px;margin-top:4px}
+    .modal .menu{margin-top:8px;gap:5px;display:grid;grid-template-columns:1fr 1fr;max-width:none}
+    .modal .desc{line-height:1.4}
+    .regionSel{padding:8px 12px;margin-top:6px;font-size:14px}
+    #winCanvas{width:110px;height:85px}.stars{font-size:18px}
   }
   @media (max-width:360px){
     #hud{gap:5px;padding:8px 8px 4px}
@@ -215,6 +231,13 @@
     <div id="regionHonor"></div>
     <div class="rankList" id="rankList"></div>
     <div class="sub" id="rankEmpty" style="margin-top:18px"></div>
+    <div class="sub" style="margin-top:14px">好友互通：复制我的战绩码发朋友，朋友粘贴导入即可同榜比拼</div>
+    <textarea id="shareCode" rows="3" style="width:100%;max-width:340px;margin-top:8px;background:#101a3d;color:#dbe4ff;border:1px solid #4a63c8;border-radius:10px;padding:8px" placeholder="粘贴朋友的战绩码到这里"></textarea>
+    <div class="tabs" style="margin-top:8px">
+      <button class="tab" id="btnShareExport">复制我的战绩码</button>
+      <button class="tab" id="btnShareImport">导入朋友成绩</button>
+    </div>
+    <div class="sub" id="shareMsg"></div>
     <div class="backRow"><button class="btn" data-back>返回</button></div>
   </div>
 
@@ -241,7 +264,7 @@
       <p><b>3. 通电连锁</b>：连续抽同一种颜色，连击加分越来越多。</p>
       <p><b>4. 双向轨</b>：第 6 关起出现两头都有箭头的光轨，点哪一端，就从哪一端抽出。</p>
       <p><b>5. 枢纽星</b>：第 9 关起，带金色星标的光轨是枢纽星，抽走它会让相邻光轨的箭头顺时针转 90 度，局面随之改变。</p>
-      <p><b>6. 无尽星图</b>：只有 3 条命，点错、超时、死局各扣 1 命，命尽结束。星图不断生成、难度递增，每轮限时递减。所有人同一种子星图、同命数、同样限时，公平冲榜；提示每轮 3 次、每次 -20 分。</p>
+      <p><b>6. 无尽星图</b>：只有 3 条命，点错、超时、死局各扣 1 命，命尽结束。星图不断生成、难度递增，每轮限时递减。所有人同一种子星图、同命数、同样限时，公平冲榜；提示每日最多 10 次、每次 -20 分。</p>
       <p><b>7. 点亮星座</b>：抽完所有光轨，星座就会完整亮起并收入收集册。</p>
       <p><b>8. 主线无限关</b>：前 30 关点亮 30 座星座，之后程序生成无限新关、难度持续递进；每天还会新增解锁关卡，越玩越多。</p>
       <p><b>9. 每日挑战 15 关</b>：每天固定种子生成 15 关一组，所有人同题；进度自动保存，跨天刷新新题，昨日成绩保留。通关总分进每日榜，并按省份竞赛、每日结算省份排名。</p>
@@ -396,11 +419,19 @@ const LEVELS=[
 const MAIN_BASE=30,MAIN_EPOCH="2026-12-25";
 function mainCap(){const t=new Date(todayKey()),e=new Date(MAIN_EPOCH);
   const days=Math.max(0,Math.floor((t-e)/86400000));return MAIN_BASE+days;}
-function levelCfg(lv){if(lv<=LEVELS.length)return LEVELS[lv-1];
+function diffScale(lv){return Math.pow(1.16,Math.max(0,lv-12));} /* 后期指数增长(与小站版同步) */
+function levelCfg(lv){const sc=diffScale(lv);
+  if(lv<=LEVELS.length){const b=Object.assign({},LEVELS[lv-1]);
+    if(lv>15){b.n=Math.min(16,Math.round(b.n*Math.pow(1.018,lv-15)));
+      b.bi=Math.min(7,Math.round((b.bi||0)*Math.pow(1.045,lv-15)));
+      b.hub=Math.min(3,Math.round((b.hub||0)*Math.pow(1.035,lv-15)));
+      b.turn=Math.min(0.92,(b.turn||0.78)+0.12*(1-Math.exp(-(lv-15)/8)));
+      b.maxFree=lv>=24?2:3;}
+    return b;}
   const k=lv-LEVELS.length;
-  return{n:Math.min(16,14+Math.floor(k/6)),cols:9,rows:11,
-    minL:k%3===0?4:3,maxL:k%2?6:5,bi:Math.min(7,5+Math.floor(k/4)),
-    hub:Math.min(3,2+Math.floor(k/8)),turn:Math.min(0.9,0.86+k*0.004)};}
+  return{n:Math.min(16,Math.round(14*Math.pow(1.045,k))),cols:9,rows:11,
+    minL:k%3===0?4:3,maxL:Math.min(7,5+Math.floor(Math.log2(k+2))),bi:Math.min(7,Math.round(5*Math.pow(1.12,k))),
+    hub:Math.min(3,Math.round(2*Math.pow(1.1,k))),turn:Math.min(0.92,0.86+0.06*(1-Math.exp(-k/6))),maxFree:2};}
 function constFor(lv){return (lv-1)%CONSTELLATIONS.length;}
 function effUnlocked(){const mc=save.completed.length?Math.max(...save.completed):0;
   return Math.min(mainCap(),Math.max(save.unlocked,mc+1));}
@@ -408,7 +439,7 @@ function effUnlocked(){const mc=save.completed.length?Math.max(...save.completed
 const SAVE_KEY="guangGuiJieJie.v1";
 let save={unlocked:1,completed:[],best:{},bestCombo:0,sound:true,dailyDone:"",dailyBest:0,
   stars:{},ach:[],dailyStreak:0,dailyLast:"",totalWins:0,tailPulls:0,endlessBest:0,nickname:"",endlessBoard:[],
-  region:null,regionAsked:false,dailySet:null,dailyHistory:{},dailyBoard:[]};
+  region:null,regionAsked:false,dailySet:null,dailyHistory:{},dailyBoard:[],hintDay:{date:'',used:0}};
 const ACHIEVEMENTS=[
  {id:"first",name:"初次点亮",desc:"点亮第一座星座"},
  {id:"zero",name:"一尘不染",desc:"零失误通关任意一关"},
@@ -428,6 +459,11 @@ let pendingAch=[];
 function unlockAch(id){if(!save.ach.includes(id)){save.ach.push(id);pendingAch.push(id);persist();}}
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&typeof s==="object")save=Object.assign(save,s);}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+const HINT_DAILY_MAX=10;
+function hintLeft(){const d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  if(!save.hintDay||save.hintDay.date!==key){save.hintDay={date:key,used:0};persist();}
+  return Math.max(0,HINT_DAILY_MAX-(save.hintDay.used||0));}
+function useHintDaily(){if(hintLeft()<=0)return false;save.hintDay.used++;persist();return true;}
 /* 排行榜：当前为本地榜（单文件无后端，做不到真全网排行，不造假数据）。
    预留在线接口：后端就绪后 submit 改为 POST /api/scores，
    数据格式 {name,score,rounds,time,combo,date,seedVersion}，list 改为 GET /api/scores?mode=endless&limit=10。 */
@@ -438,7 +474,64 @@ function regionText(r){return r?(r.province+(r.city&&r.city!==r.province?" · "+
    submit -> POST /api/scores {name,score,rounds,time,combo,date,seedVersion,mode,region:{province,city}}
    list -> GET /api/scores?mode=endless|daily&scope=national|province&province=广东&date=2026-12-25
    省份每日结算 -> GET /api/scores/provinces?date=昨日 返回各省总分/人数/最高分排名。 */
-const Leaderboard={
+/* 在线互通榜(网页版): Supabase 免费后端。填入 url+anonKey 即激活, 空=本地榜回退。
+   开通步骤与建表SQL: hidden_files/leaderboard-online-setup.md */
+const ONLINE_RANK={url:"",anonKey:""};
+const OnlineRank={
+  enabled(){return !!(ONLINE_RANK.url&&ONLINE_RANK.anonKey);},
+  async submit(entry,mode){
+    if(!this.enabled())return false;
+    try{
+      const r=await fetch(ONLINE_RANK.url+"/rest/v1/scores",{method:"POST",
+        headers:{apikey:ONLINE_RANK.anonKey,Authorization:"Bearer "+ONLINE_RANK.anonKey,
+          "Content-Type":"application/json",Prefer:"return=minimal"},
+        body:JSON.stringify({name:String(entry.name||"玩家").slice(0,20),score:entry.score|0,
+          rounds:entry.rounds|0,time:entry.time|0,stars:entry.stars|0,mode:mode||"endless",
+          province:entry.region?entry.region.province:null,
+          city:entry.region?entry.region.city:null,date:entry.date})});
+      return r.ok;
+    }catch(e){return false;}
+  },
+  async list(mode,scope){
+    if(!this.enabled())return null;
+    try{
+      let q=ONLINE_RANK.url+"/rest/v1/scores?select=name,score,rounds,time,stars,province,city,date,mode"
+        +"&mode=eq."+(mode||"endless")+"&order=score.desc&limit=10";
+      if(mode==="daily")q+="&date=eq."+todayKey();
+      if(scope==="region"&&save.region)q+="&province=eq."+encodeURIComponent(save.region.province);
+      const r=await fetch(q,{headers:{apikey:ONLINE_RANK.anonKey,
+        Authorization:"Bearer "+ONLINE_RANK.anonKey}});
+      if(!r.ok)return null;
+      const rows=await r.json();
+      return rows.map(e=>({name:e.name,score:e.score,rounds:e.rounds,time:e.time,stars:e.stars,
+        date:e.date,region:e.province?{province:e.province,city:e.city}:null,online:true}));
+    }catch(e){return null;}
+  },
+  async provinces(date){
+    if(!this.enabled())return null;
+    try{
+      const q=ONLINE_RANK.url+"/rest/v1/scores?select=score,province&mode=eq.daily&date=eq."
+        +encodeURIComponent(date)+"&province=not.is.null&limit=1000";
+      const r=await fetch(q,{headers:{apikey:ONLINE_RANK.anonKey,
+        Authorization:"Bearer "+ONLINE_RANK.anonKey}});
+      if(!r.ok)return null;
+      const map={};
+      (await r.json()).forEach(e=>{if(!e.province)return;
+        if(!map[e.province])map[e.province]={province:e.province,total:0,count:0,best:0};
+        map[e.province].total+=e.score;map[e.province].count++;
+        map[e.province].best=Math.max(map[e.province].best,e.score);});
+      return Object.values(map).sort((a,b)=>b.total-a.total||b.best-a.best);
+    }catch(e){return null;}
+  }
+};
+const Leaderboard={version:0,updatedAt:Date.now(),
+  touch(){this.version++;this.updatedAt=Date.now();if(G.screen==='rank')refreshRank();},
+  liveEntry(mode){if(G.score<=0||G.mode!==mode)return null;
+    return{name:(save.nickname||'你')+' · 进行中',score:G.score,rounds:G.roundsCleared||G.level,
+      stars:0,time:Math.round(G.elapsed),date:todayKey(),region:save.region,live:true};},
+  listLive(mode,scope){let l=this.list(mode,scope);const live=this.liveEntry(mode);
+    if(live&&scope!=='province'&&!(scope==='region'&&save.region&&(!live.region||live.region.province!==save.region.province)))
+      l=l.concat([live]).sort(this.cmp).slice(0,10);return l;},
   cmp(a,b){return b.score-a.score||b.rounds-a.rounds||a.time-b.time;},
   board(mode){return mode==="daily"?(save.dailyBoard||[]):(save.endlessBoard||[]);},
   list(mode,scope){let l=this.board(mode||"endless").slice();
@@ -447,7 +540,7 @@ const Leaderboard={
     return l.sort(this.cmp).slice(0,10);},
   submit(entry,mode){const key=mode==="daily"?"dailyBoard":"endlessBoard";
     save[key]=(save[key]||[]).concat([entry]).sort(this.cmp).slice(0,100);
-    persist();const idx=this.list(mode||"endless").indexOf(entry);return idx>=0?idx+1:0;},
+    persist();this.touch();OnlineRank.submit(entry,mode);const idx=this.list(mode||"endless").indexOf(entry);return idx>=0?idx+1:0;},
   /* 省份聚合(本地数据): 按省汇总总分/条数/最高分 */
   provinces(mode,date){const map={};
     this.board(mode).forEach(e=>{if(date&&e.date!==date)return;
@@ -456,11 +549,31 @@ const Leaderboard={
       map[p].total+=e.score;map[p].count++;map[p].best=Math.max(map[p].best,e.score);});
     return Object.values(map).sort((a,b)=>b.total-a.total||b.best-a.best);}
 };
+window.addEventListener('storage',e=>{if(e.key===SAVE_KEY){try{const v=JSON.parse(e.newValue);if(v)save=Object.assign(save,v);}catch(_){} Leaderboard.touch();}});
+/* 战绩码互通(网页版): GG2. + base64(JSON) 含双榜前10, 导入合并去重 */
+const ShareCode={
+  export(){const data={v:2,endless:(save.endlessBoard||[]).slice(0,10),daily:(save.dailyBoard||[]).slice(0,10)};
+    return "GG2."+btoa(unescape(encodeURIComponent(JSON.stringify(data))));},
+  import(code){try{
+    code=String(code||"").trim();if(!code.startsWith("GG2."))return 0;
+    const data=JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
+    let added=0;
+    [["endlessBoard",data.endless],["dailyBoard",data.daily]].forEach(([key,arr])=>{
+      const seen=new Set((save[key]||[]).map(e=>e.name+"|"+e.score+"|"+e.date+"|"+e.rounds));
+      (arr||[]).forEach(e=>{if(!e||typeof e.score!=="number"||e.score<0||e.score>1000000)return;
+        const k=e.name+"|"+e.score+"|"+e.date+"|"+e.rounds;if(seen.has(k))return;seen.add(k);
+        save[key]=(save[key]||[]).concat([{name:String(e.name||"朋友").slice(0,20),score:e.score|0,
+          rounds:e.rounds|0,time:e.time|0,stars:e.stars|0,date:String(e.date||""),region:e.region||null,shared:true}]);
+        added++;});
+      save[key]=(save[key]||[]).sort(Leaderboard.cmp).slice(0,100);});
+    if(added)persist();return added;
+  }catch(e){return 0;}}
+};
 function escHtml(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function fmtTime(sec){const m=Math.floor(sec/60),s=Math.floor(sec%60);return m+":"+(s<10?"0":"")+s;}
 function rankRowsHtml(list,meEntry,mode){
   if(!list.length)return "";
-  return list.map((e,i)=>'<div class="rankRow'+(meEntry&&e===meEntry?" me":"")+'">'+
+  return list.map((e,i)=>'<div class="rankRow'+((meEntry&&e===meEntry)||e.live?" me":"")+'">'+
     '<span class="no">'+(i+1)+'</span><span class="nm">'+escHtml(e.name)+
     (e.region?' <span class="meta">'+escHtml(regionText(e.region))+'</span>':"")+'</span>'+
     '<span class="meta">'+(mode==="daily"?("15关 · "+(e.stars||0)+"星"):e.rounds+"轮")+' · '+fmtTime(e.time)+'<br>'+escHtml(e.date)+'</span>'+
@@ -644,18 +757,18 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
     src.connect(f);f.connect(g);g.connect(this.master);src.start(t0); },
   play(name,opt){ this.events.push(name); if(!save.sound)return; this.resume();
     const combo=(opt&&opt.combo)||1;
-    if(name==="pull"){const base=520+Math.min(combo,8)*60;
+    if(name==="pull"){const base=520+Math.min(combo,6)*45; /* 温和升调不变尖 */
       this.tone(base,Math.max(0.4,(opt&&opt.dur||700)/1000*0.85),"sine",0.15,base*1.9);
       this.whoosh((opt&&opt.dur||700)/1000,0.06+Math.min(combo,6)*0.008);}
     else if(name==="star")this.tone(1318,0.35,"sine",0.12,null,0.16);
     else if(name==="wrong"){this.tone(160,0.18,"triangle",0.2,90);}
-    else if(name==="click")this.tone(880,0.07,"sine",0.08);
+    else if(name==="click")this.tone(880,0.07,"sine",0.08*((opt&&opt.vol)||1));
     else if(name==="win")[523,659,784,1046,1318].forEach((f,i)=>this.tone(f,0.5,"sine",0.14,null,i*0.11));
     else if(name==="fail")[392,330,262].forEach((f,i)=>this.tone(f,0.4,"triangle",0.14,null,i*0.14));
     else if(name==="chain")[784,988,1175,1568].forEach((f,i)=>this.tone(f,0.32,"sine",0.1,null,i*0.06));
     else if(name==="last"){this.tone(659,0.5,"sine",0.13,988);this.tone(1318,0.6,"sine",0.09,null,0.18);}
     else if(name==="heart"){this.tone(58,0.16,"sine",0.22,44);this.tone(52,0.14,"sine",0.16,40,0.19);}
-    else if(name==="exit"){const b=880+Math.min(combo,8)*70;this.tone(b,0.26,"sine",0.09,b*0.34);this.tone(b*1.6,0.2,"sine",0.05,b*2.45,0.03);this.whoosh(0.28,0.045);}
+    else if(name==="exit"){const b=880+Math.min(combo,6)*50;this.tone(b,0.26,"sine",0.09,b*0.34);this.tone(b*1.6,0.2,"sine",0.05,b*2.45,0.03);this.whoosh(0.28,0.045);}
     else if(name==="tick")this.tone(1180,0.06,"sine",0.07);
     else if(name==="ach")[1046,1318,1568].forEach((f,i)=>this.tone(f,0.45,"sine",0.11,null,i*0.09));
   },
@@ -684,7 +797,7 @@ const G={screen:"home",level:1,constIdx:0,mode:"level",runId:0,lastWrong:{id:-1,
   score:0,combo:0,lastColor:-1,bestComboRun:0,mistakes:0,hints:0,
   durability:3,penalty:true,elapsed:0,lastTick:0,paused:false,over:false,
   anims:[],particles:[],floaters:[],ripples:[],shake:null,screenShake:null,flash:{},
-  hintId:-1,hintUntil:0,removed:0,free0:0,pauseQueued:false,continueUsed:false,blockerId:-1,blockerUntil:0,displayScore:0,litFrom:0,litTo:0,litT0:0,litDur:450,pendingDead:false,endlessLimit:0,endlessTimeLeft:0,roundsCleared:0,eoEntry:null,dailyStage:0,dailyBase:null,rankMode:"endless",rankScope:"national"};
+  hintId:-1,hintUntil:0,removed:0,free0:0,pauseQueued:false,continueUsed:false,blockerId:-1,blockerUntil:0,displayScore:0,litFrom:0,litTo:0,litT0:0,litDur:450,pendingDead:false,endlessLimit:0,endlessTimeLeft:0,roundsCleared:0,eoEntry:null,dailyStage:0,dailyBase:null,rankMode:"endless",rankScope:"national",hintEnd:"head",freedFlash:{},comboTier:0,lastTapFx:0};
 const board=$("board"),bctx=board.getContext("2d");
 const fx=$("fx"),fctx=fx.getContext("2d");
 let view={w:0,h:0,cell:40,ox:0,oy:0,dpr:1,appW:0,appH:0,fxOffX:0,fxOffY:0};
@@ -713,7 +826,7 @@ function startLevel(lv,opts){
   G.endlessLimit=opts.timeLimit||0;G.endlessTimeLeft=G.endlessLimit;
   G.roundsCleared=carry.roundsCleared||0;G.retry=carry.retry||0;G.eoEntry=null;
   G.anims=[];G.particles=[];G.floaters=[];G.ripples=[];G.shake=null;G.screenShake=null;G.flash={};
-  G.hintId=-1;G.removed=0;G.continueUsed=false;G.blockerId=-1;G.displayScore=G.score;G.litFrom=0;G.litTo=0;G.litT0=0;G.pendingDead=false;
+  G.hintId=-1;G.freedFlash={};G.comboTier=0;G.removed=0;G.continueUsed=false;G.blockerId=-1;G.displayScore=G.score;G.litFrom=0;G.litTo=0;G.litT0=0;G.pendingDead=false;
   G.runId++;
   $("scrWin").classList.add("hidden");$("scrFail").classList.add("hidden");$("scrEndlessOver").classList.add("hidden");
   $("scrPause").classList.add("hidden");
@@ -729,6 +842,7 @@ function startLevel(lv,opts){
   updateHUD();AudioSys.pad(true);
 }
 function updateHUD(){
+  $("btnHint").textContent="提示·剩"+hintLeft();
   $("score").textContent=Math.round(G.displayScore);
   const d=$("dur");
   if(!G.penalty){d.textContent="∞";d.classList.remove("off");}
@@ -740,7 +854,7 @@ function updateHUD(){
     tm.style.display="inline-block";}
   else{$("timer").textContent=fmtTime(G.elapsed);$("timer").style.color="";}
 }
-function showCombo(txt){const c=$("combo");c.textContent=txt;
+function showCombo(txt){const c=$("combo");c.textContent=txt;c.style.fontSize=(17+Math.min(9,Math.max(0,(G.comboTier||2)-2)*2.5))+"px";
   c.classList.remove("show");void c.offsetWidth;c.classList.add("show");
   clearTimeout(showCombo._t);showCombo._t=setTimeout(()=>c.classList.remove("show"),1250);}
 function popPill(id,cls){const el=$(id).closest(".pill");if(!el)return;
@@ -798,16 +912,37 @@ function refreshRank(){
     const y=new Date();y.setDate(y.getDate()-1);
     const yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
     const yest=Leaderboard.provinces("daily",yk);
-    $("rankList").innerHTML=(today.length?'<div class="sub">今日省份榜（实时汇总）</div>'+provinceRowsHtml(today):"")+
-      (yest.length?'<div class="sub" style="margin-top:10px">昨日结算 · '+yk+'</div>'+provinceRowsHtml(yest):"");
-    $("rankEmpty").textContent=today.length||yest.length?"省份总分=本机各成绩按省汇总；每日0点结算昨日榜。":"还没有每日成绩——完成今日15关，为你的省份拿下第一分。";
+    const renderProv=(t,y,online)=>{
+      if(G.rankMode!=="daily"||G.rankScope!=="province")return;
+      $("rankList").innerHTML=(t.length?'<div class="sub">今日省份榜（'+(online?"全网实时":"本机汇总")+'）</div>'+provinceRowsHtml(t):"")+
+        (y.length?'<div class="sub" style="margin-top:10px">昨日结算 · '+yk+'</div>'+provinceRowsHtml(y):"");
+      $("rankEmpty").textContent=t.length||y.length?("省份总分="+(online?"全网":"本机")+"各成绩按省汇总；每日0点结算昨日榜。"):"还没有每日成绩——完成今日15关，为你的省份拿下第一分。";
+    };
+    renderProv(today,yest,false);
+    if(OnlineRank.enabled())Promise.all([OnlineRank.provinces(todayKey()),OnlineRank.provinces(yk)])
+      .then(([t,y])=>{if(t||y)renderProv(t&&t.length?t:today,y&&y.length?y:yest,true);});
     return;
   }
-  const list=Leaderboard.list(mode,scope);
-  $("rankList").innerHTML=rankRowsHtml(list,null,mode);
-  $("rankEmpty").textContent=list.length
-    ?(scope==="region"?"同地区榜：只看"+(save.region?save.region.province:"本省")+"的本地成绩。":"这是本机排行榜，成绩只来自你自己的对局。")
-    :(scope==="region"&&!save.region?"先选地区，才能看同地区榜。":"还没有成绩——冲第一局，榜首就是你。");
+  const local=Leaderboard.listLive(mode,scope);
+  const render=(list,online)=>{
+    if(G.rankMode!==mode||G.rankScope!==scope)return; // 防切tab后旧请求覆盖
+    $("rankList").innerHTML=rankRowsHtml(list,null,mode);
+    $("rankDesc").innerHTML=online
+      ?(mode==="daily"?"每日挑战15关总分榜 · <b>全网在线榜</b>（含本机成绩）":"无尽榜 · <b>全网在线榜</b>（含本机成绩）")
+      :(mode==="daily"?"每日挑战15关总分榜 · 本地榜（本机成绩）<br>省份榜按省汇总、每日结算":"无尽本地榜 · 同一种子星图、同 3 条命、同限时");
+    $("rankEmpty").textContent=list.length
+      ?(online?"全网成绩实时拉取，本机成绩已合并去重。":(scope==="region"?"同地区榜：只看"+(save.region?save.region.province:"本省")+"的本地成绩。":"这是本机排行榜，成绩只来自你自己的对局。"))
+      :(scope==="region"&&!save.region?"先选地区，才能看同地区榜。":"还没有成绩——冲第一局，榜首就是你。");
+  };
+  render(local,false);
+  if(OnlineRank.enabled())OnlineRank.list(mode,scope).then(rows=>{
+    if(!rows)return;
+    const seen=new Set(),merged=[];
+    rows.concat(local).sort(Leaderboard.cmp).forEach(e=>{
+      const k=e.name+"|"+e.score+"|"+e.date+"|"+e.rounds;
+      if(seen.has(k))return;seen.add(k);merged.push(e);});
+    render(merged.slice(0,10),true);
+  });
 }
 $("tabEndless").onclick=()=>{G.rankMode="endless";if(G.rankScope==="province")G.rankScope="national";refreshRank();};
 $("tabDaily").onclick=()=>{G.rankMode="daily";refreshRank();};
@@ -893,8 +1028,8 @@ function resize(){
   fx.width=Math.round(view.appW*view.dpr);fx.height=Math.round(view.appH*view.dpr);
   if(G.cfg){
     const topStrip=52;
-    view.cell=Math.min((r.width*0.82-20)/G.cfg.cols,(r.height-topStrip-16)/G.cfg.rows);
-    view.ox=Math.max(6,(r.width*0.82-view.cell*G.cfg.cols)/2);
+    view.cell=Math.min((r.width*0.80-20)/G.cfg.cols,(r.height-topStrip-16)/G.cfg.rows);
+    view.ox=Math.max(6,(r.width*0.80-view.cell*G.cfg.cols)/2);
     view.oy=topStrip+(r.height-topStrip-view.cell*G.cfg.rows)/2;
   }
 }
@@ -922,7 +1057,7 @@ function samplePath(g,d){
   return[g.pts[i-1][0]+(g.pts[i][0]-g.pts[i-1][0])*f,
          g.pts[i-1][1]+(g.pts[i][1]-g.pts[i-1][1])*f];
 }
-const easePull=p=>p*(1.05-0.55*p+0.5*p*p); /* 起步即响应、中段贴轨过弯、尾段加速甩出；总时长700-1000ms全程看得清 */
+const easePull=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p)*0.35+p*(1.05-0.55*p+0.5*p*p)*0.65;}; /* 与小站版同步: 起步即响应、中段贴轨过弯、尾段加速甩出 */
 function exitShiftFor(g){ /* 尾巴完全离开可见画面所需的弧长位移 */
   const head=g.pts[g.pts.length-1],m=view.cell*0.35; /* 过冲小: 尾巴离屏即动画结束, 不留不可见空转段 */
   const minX=-view.fxOffX-m,maxX=view.appW-view.fxOffX+m;
@@ -1022,8 +1157,19 @@ function drawTrack(ctx,t,now,anim){
   const hinting=!anim&&((G.hintId===t.id&&now<G.hintUntil)||(G.level===1&&G.removed===0&&isFree(t)&&t.id===firstFreeId()));
   if(hinting){
     const pulse=0.5+0.5*Math.sin(now/130);
-    strokePath(ctx,pts,view.cell*(0.58+0.22*pulse),"rgba(255,209,102,"+(0.35+0.4*pulse)+")",1);
+    strokePath(ctx,pts,view.cell*(0.48+0.14*pulse),"rgba(255,209,102,"+(0.3+0.35*pulse)+")",1);
     strokePath(ctx,pts,view.cell*0.5,"rgba(255,255,255,"+(0.45+0.45*pulse)+")",1);
+    /* 提示方向流光: 光点沿轨向可抽端流动, 一眼看懂抽哪头 */
+    {const segs=[];let tot=0;for(let i=1;i<pts.length;i++){const L=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push(L);tot+=L;}
+     for(let k=0;k<3;k++){let ph=((now/460)+k/3)%1;if(G.hintEnd==="tail")ph=1-ph;let d=ph*tot;
+       for(let i=0;i<segs.length;i++){if(d<=segs[i]||i===segs.length-1){const f=segs[i]?Math.min(1,d/segs[i]):0;
+         const x=pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;
+         ctx.save();ctx.fillStyle="#ffffff";ctx.shadowColor="#ffd166";ctx.shadowBlur=12;
+         ctx.beginPath();ctx.arc(x,y,view.cell*0.11,0,6.29);ctx.fill();ctx.restore();break;}d-=segs[i];}}}
+  }
+  if(!anim&&G.freedFlash[t.id]&&now<G.freedFlash[t.id]){ /* 刚被解封: 金闪一下, 路让开了看得见 */
+    const f=(G.freedFlash[t.id]-now)/700;
+    strokePath(ctx,pts,view.cell*0.56,"rgba(255,209,102,"+(0.55*f)+")",1);
   }
   if(!anim&&G.lastColor>=0&&t.color===G.lastColor&&isFree(t)){ /* 连锁机会：同色可抽微微发光，规划有回报 */
     const pulse=0.5+0.5*Math.sin(now/170);
@@ -1042,7 +1188,11 @@ function drawTrack(ctx,t,now,anim){
     strokePath(ctx,pts,view.cell*0.56,"rgba(255,255,255,"+(0.75*f)+")",1);
   }
   ctx.shadowColor=col;ctx.shadowBlur=anim?20:14;
-  ctx.strokeStyle=col;ctx.lineWidth=view.cell*0.34*widthScale;pathOf(ctx,pts);ctx.stroke();
+  strokePath(ctx,pts,view.cell*0.46,col,0.08*alpha); /* 外发光: 霓虹管质感 */
+  {const tp0=pts[0],hp0=pts[pts.length-1];
+   const grd=ctx.createLinearGradient(tp0[0],tp0[1],hp0[0],hp0[1]);
+   grd.addColorStop(0,col);grd.addColorStop(0.88,col);grd.addColorStop(1,"#ffffff");
+   ctx.strokeStyle=grd;}ctx.lineWidth=view.cell*0.34*widthScale;pathOf(ctx,pts);ctx.stroke();
   ctx.shadowBlur=0;
   ctx.strokeStyle="rgba(255,255,255,0.78)";ctx.lineWidth=view.cell*0.1*widthScale;pathOf(ctx,pts);ctx.stroke();
   if(anim){ /* 沿线身流动的流光 */
@@ -1088,7 +1238,7 @@ function spawnParticles(t,end){
   const col=COLORS[t.color];
   const head=cellXY(end==="tail"?t.cells[0]:t.cells[t.cells.length-1]);
   const dir=end==="tail"?tailDir(t):headDir(t);
-  for(let i=0;i<16;i++){const sp=1+Math.random()*2.6,ang=Math.atan2(dir[1],dir[0])+(Math.random()-0.5)*1.7;
+  for(let i=0;i<12+Math.min(20,Math.max(0,(G.combo-1)*5));i++){const sp=1+Math.random()*2.6,ang=Math.atan2(dir[1],dir[0])+(Math.random()-0.5)*1.7;
     G.particles.push({x:head[0],y:head[1],vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-0.4,
       life:1,col,r:1.8+Math.random()*2.8});}
 }
@@ -1107,10 +1257,11 @@ function render(now){
   if(Math.abs(G.score-G.displayScore)<1)G.displayScore=G.score;
   else G.displayScore+=(G.score-G.displayScore)*0.16;
   $("score").textContent=Math.round(G.displayScore);
+  if(G.screen==='rank'&&(!G.rankTick||now-G.rankTick>=1000)){G.rankTick=now;refreshRank();}
   if(!view.w)resize();
   const ctx=bctx;ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
   if(G.screenShake){const p=(now-G.screenShake.t0)/320;
-    if(p<1)ctx.translate(Math.sin(p*Math.PI*6)*(1-p)*5,Math.cos(p*Math.PI*5)*(1-p)*3);
+    if(p<1)ctx.translate(Math.sin(p*Math.PI*6)*(1-p)*(G.screenShake.mag||5),Math.cos(p*Math.PI*5)*(1-p)*(G.screenShake.mag||5)*0.6);
     else G.screenShake=null;}
   ctx.fillStyle="#0a1128";ctx.fillRect(0,0,view.w,view.h);
   /* 星云层次：三团缓慢呼吸的彩色雾光 */
@@ -1156,6 +1307,13 @@ function render(now){
     {x:view.w/2-34,y:4},68,44,lit,false);
   ctx.fillStyle="#9fb4e8";ctx.font="12px sans-serif";ctx.textAlign="center";
   ctx.fillText("已抽 "+G.removed+" / "+G.tracks.length,view.w/2+86,30);
+  {const bw3=Math.min(190,pw*0.55),bx=view.w/2-bw3/2,by2=50; /* 抽出进度条 */
+   ctx.save();ctx.fillStyle="rgba(27,42,99,.9)";
+   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by2,bw3,6,3);else ctx.rect(bx,by2,bw3,6);ctx.fill();
+   if(lit>0){const pg2=ctx.createLinearGradient(bx,0,bx+bw3,0);
+     pg2.addColorStop(0,"#4cc9f0");pg2.addColorStop(1,"#ffd166");ctx.fillStyle=pg2;
+     ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by2,Math.max(6,bw3*lit),6,3);else ctx.rect(bx,by2,bw3*lit,6);ctx.fill();}
+   ctx.restore();}
   /* 光轨：被挡的先画，自由的后画 */
   const animById={};G.anims.forEach(a=>animById[a.id]=a);
   const aliveTracks=G.tracks.filter(t=>G.alive.has(t.id));
@@ -1166,7 +1324,7 @@ function render(now){
   fctx.setTransform(view.dpr,0,0,view.dpr,0,0);
   fctx.translate(view.fxOffX,view.fxOffY);
   if(G.screenShake){const p=(now-G.screenShake.t0)/320;
-    if(p<1)fctx.translate(Math.sin(p*Math.PI*6)*(1-p)*5,Math.cos(p*Math.PI*5)*(1-p)*3);}
+    if(p<1)fctx.translate(Math.sin(p*Math.PI*6)*(1-p)*(G.screenShake.mag||5),Math.cos(p*Math.PI*5)*(1-p)*(G.screenShake.mag||5)*0.6);}
   G.anims.forEach(a=>{updateRope(a,now,G.frameDt);const t=G.tracks[a.id];if(!t)return;
     drawTrack(fctx,t,now,a);
     const r=animPts(a,now),hp=r.pts[r.pts.length-1],tp=r.pts[0],dir=a.geom.dir;
@@ -1200,7 +1358,7 @@ function render(now){
   G.floaters=G.floaters.filter(f=>now-f.t0<780);
   G.floaters.forEach(f=>{const p=(now-f.t0)/780;
     ctx.save();ctx.globalAlpha=p<0.65?1:1-(p-0.65)/0.35;
-    ctx.font="900 "+(f.big?23:18)+"px sans-serif";ctx.textAlign="center";
+    ctx.font="900 "+(f.size||(f.big?23:18))+"px sans-serif";ctx.textAlign="center";
     ctx.shadowColor="rgba(255,180,0,.8)";ctx.shadowBlur=10;ctx.fillStyle=f.col;
     const sc=p<0.22?0.6+0.4*(p/0.22)*1.25:1.1-0.1*Math.min(1,(p-0.22)/0.2);
     ctx.translate(f.x,f.y-p*38);ctx.scale(sc,sc);ctx.fillText(f.txt,0,0);ctx.restore();});
@@ -1237,7 +1395,7 @@ function tryPull(t,end){
     const blocker=findBlocker(t,end);
     if(blocker&&blocker.id!==t.id){G.blockerId=blocker.id;G.blockerUntil=performance.now()+1100;
       G.flash[blocker.id]=performance.now();}
-    G.screenShake={t0:performance.now()};
+    G.screenShake={t0:performance.now(),mag:3};
     const hp=cellXY(t.cells[t.cells.length-1]);
     G.ripples.push({x:hp[0],y:hp[1],t0:performance.now(),col:"#ff5d7d"});
     if(G.penalty)popPill("dur","hurt");
@@ -1253,6 +1411,7 @@ function tryPull(t,end){
     return "blocked";
   }
   const prevLit=G.tracks.length?(G.removed)/G.tracks.length:0;
+  const freeBefore=new Set(G.tracks.filter(o=>G.alive.has(o.id)&&isFree(o)).map(o=>o.id));
   G.alive.delete(t.id);G.removed++;
   G.litFrom=prevLit;G.litTo=G.removed/G.tracks.length;
   G.litT0=performance.now()+110;G.litDur=420;
@@ -1264,10 +1423,12 @@ function tryPull(t,end){
   if(t.color===G.lastColor)G.combo++;else{G.combo=1;G.lastColor=t.color;}
   G.bestComboRun=Math.max(G.bestComboRun,G.combo);
   const gain=100+(G.combo-1)*60;G.score+=gain;
-  if(G.combo>=2){showCombo(COLOR_NAMES[t.color]+"色连锁 ×"+G.combo+"  +"+gain);
-    G.litDur=420+G.combo*70;if(G.combo>=3){AudioSys.play("chain");
+  G.comboTier=G.combo;
+  if(G.combo>=2){const tierWord=G.combo>=6?"星流奔涌":G.combo>=4?"通电大连锁":G.combo>=3?"通电连锁":"连锁";
+    showCombo(tierWord+" ×"+G.combo+" · "+COLOR_NAMES[t.color]+"色 +"+gain);
+    G.litDur=420+G.combo*70;if(G.combo>=3){setTimeout(()=>AudioSys.play("chain"),90);
       if(navigator.vibrate)navigator.vibrate(18);
-      for(let i=0;i<22;i++)G.particles.push({x:view.w/2+(Math.random()-0.5)*view.w*0.7,
+      for(let i=0;i<Math.min(52,14+G.combo*6);i++)G.particles.push({x:view.w/2+(Math.random()-0.5)*view.w*0.7,
         y:110+Math.random()*40,vx:(Math.random()-0.5)*2.4,vy:0.6+Math.random()*1.6,
         life:1,col:COLORS[Math.floor(Math.random()*6)],r:2+Math.random()*2.6});}}
   if(G.combo>=4)unlockAch("chain4");
@@ -1282,18 +1443,27 @@ function tryPull(t,end){
   else if(G.mode==="level"&&G.level===1&&G.removed===2)$("tip").textContent="金光呼吸的是同色连锁机会，接着抽加分更多";
   else if(G.mode==="level"&&G.level===2&&G.combo===1)$("tip").textContent="小技巧：接着抽同一种颜色，连锁加分更多";
   else if(G.mode==="level"&&G.level===3&&G.removed===2)$("tip").textContent="第 4 关起开始扣耐久，先看准再点";
+  /* 解封反馈: 这根抽走后新让开的路金闪+星屑, 连锁规划有即时回报 */
+  G.tracks.forEach(o=>{if(G.alive.has(o.id)&&!freeBefore.has(o.id)&&isFree(o)){
+    G.freedFlash[o.id]=performance.now()+700;
+    const hp2=cellXY(o.cells[o.cells.length-1]);
+    for(let i=0;i<5;i++)G.particles.push({x:hp2[0],y:hp2[1],vx:(Math.random()-0.5)*2,
+      vy:-0.6-Math.random()*1.2,life:0.85,col:"#ffe9a8",r:1.5+Math.random()*1.8});}});
   spawnParticles(t,end);
   const geom=trackGeom(t,end);
   const exitShift=exitShiftFor(geom);
-  /* 时长足够长全程看得清：按出界总长 700-1000ms 分级，最后一根 ×1.18 上限 1180ms */
-  let dur=Math.round(Math.max(700,Math.min(1000,560+exitShift/view.cell*36)));
+  /* 时长与小站版同步 620-920ms 分级，最后一根 ×1.18 上限 1180ms */
+  let dur=Math.round(Math.max(620,Math.min(920,500+exitShift/view.cell*34)));
   if(G.alive.size===0)dur=Math.min(1180,Math.round(dur*1.18));
-  AudioSys.play("pull",{combo:G.combo,dur});AudioSys.play("star");
+  AudioSys.play("pull",{combo:G.combo,dur});
+  if(G.combo>=2||G.alive.size===0)setTimeout(()=>AudioSys.play("star",{combo:G.combo}),130);
+  if(navigator.vibrate)navigator.vibrate(G.combo>=5?[18,40,24,40,18]:G.combo>=3?[12,30,18]:8);
+  if(G.combo>=4)G.screenShake={t0:performance.now(),mag:G.combo>=6?6:4};
   G.anims.push({id:t.id,end:end,t0:performance.now(),dur,geom,exitShift,exitFx:false,combo:G.combo});
   const headPt=cellXY(end==="tail"?t.cells[0]:t.cells[t.cells.length-1]);
   G.ripples.push({x:headPt[0],y:headPt[1],t0:performance.now(),col:COLORS[t.color]});
   G.floaters.push({x:Math.max(44,Math.min(view.w-44,headPt[0])),y:Math.max(122,headPt[1]-14),txt:"+"+gain,t0:performance.now(),
-    col:G.combo>=2?"#ffd166":"#ffffff",big:G.combo>=2});
+    col:G.combo>=2?"#ffd166":"#ffffff",big:G.combo>=2,size:G.combo>=5?29:G.combo>=4?26:G.combo>=2?23:18});
   popPill("score","pop");
   updateHUD();
   return "ok";
@@ -1476,6 +1646,11 @@ board.addEventListener("pointerdown",e=>{
         end=end==="head"?"tail":"head";
     }
     tryPull(best,end);
+  }else{ /* 空点也有回应: 轻波纹+极轻点击音, 不扣分不吓人 */
+    const nowMs=performance.now();
+    if(nowMs-(G.lastTapFx||0)>140){G.lastTapFx=nowMs;
+      G.ripples.push({x:px,y:py,t0:nowMs,col:"#7fa8ff"});
+      AudioSys.play("click",{vol:0.3});}
   }
 });
 /* ============ 按钮 ============ */
@@ -1495,12 +1670,12 @@ function dailySetToday(){
   }
   return save.dailySet;
 }
-function dailyCfg(stage){
-  const n=Math.min(15,7+Math.ceil(stage*0.55));
+function dailyCfg(stage){const sc=Math.pow(1.14,Math.max(0,stage-5));
+  const n=Math.min(16,Math.round((7+stage*0.55)*Math.pow(1.045,Math.max(0,stage-6))));
   return{n,cols:stage>=9?9:8,rows:stage>=6?11:10,
     minL:stage>=10?4:3,maxL:stage>=8?6:5,
-    turn:Math.min(0.88,0.7+stage*0.012),maxFree:stage<=3?3:2,
-    bi:stage>=4?Math.min(6,stage-2):0,hub:stage>=7?Math.min(3,stage-5):0};
+    turn:Math.min(0.92,0.7+0.2*(1-Math.exp(-stage/7))),maxFree:stage<=3?3:2,
+    bi:stage>=4?Math.min(7,Math.round((stage-2)*sc)):0,hub:stage>=7?Math.min(3,Math.round((stage-5)*Math.pow(1.1,stage-7))):0};
 }
 function startDaily(stage,carry,base){
   const key=todayKey(),seed=parseInt(key.replace(/-/g,""))||1;
@@ -1526,15 +1701,16 @@ function startEndless(round,carry){
   /* 无尽=不断新关卡：每轮种子递增生成全新星图布局，难度与复杂度双递增——
      光轨数量、棋盘规模、线长、弯折率、双向/枢纽比例上升，同时可抽数收紧、限时收紧。
      公平规则：所有人同一种子序列、同 3 条命、同每轮限时、同提示次数与扣分。 */
-  const n=Math.min(15,7+round);
+  const n=Math.min(16,Math.round((7+round)*Math.pow(1.05,Math.max(0,round-5))));
   const seedSalt=20261225+round*1009+((carry&&carry.retry)||0)*104729; /* 扣命换新布局, 同扣命次数者同序列 */
-  const timeLimit=Math.max(30,Math.round(52-round*1.6));
+  const timeLimit=Math.max(18,Math.round(56*Math.exp(-0.075*(round-1)))); /* 限时指数收紧(与小站版同步) */
   startLevel(round,{mode:"endless",seedSalt,carry,timeLimit,
     cfg:{n,cols:round>=6?9:8,rows:round>=10?11:10,
       minL:round>=5?4:3,maxL:round>=8?7:round>=4?6:5,
-      turn:Math.min(0.88,0.66+round*0.02),
+      turn:Math.min(0.92,0.66+0.26*(1-Math.exp(-round/8))),
       maxFree:round<=2?3:2,
-      bi:round>=2?Math.min(5,round):0,hub:round>=3?Math.min(3,round-2):0},
+      bi:round>=2?Math.min(7,Math.round(round*Math.pow(1.13,Math.max(0,round-4)))):0,
+      hub:round>=3?Math.min(3,Math.round((round-2)*Math.pow(1.11,Math.max(0,round-5)))):0},
     constIdx:(round*7+3)%CONSTELLATIONS.length});
 }
 $("btnEndless").onclick=()=>{AudioSys.play("click");startEndless(1);};
@@ -1543,6 +1719,12 @@ $("btnLevels").onclick=()=>{AudioSys.play("click");showScreen("levels");};
 $("btnAlbum").onclick=()=>{AudioSys.play("click");showScreen("album");};
 $("btnHow").onclick=()=>{AudioSys.play("click");showScreen("how");};
 $("btnRank").onclick=()=>{AudioSys.play("click");showScreen("rank");};
+$("btnShareExport").onclick=async()=>{const code=ShareCode.export();$("shareCode").value=code;
+  try{await navigator.clipboard.writeText(code);$("shareMsg").textContent="战绩码已复制，发给朋友导入即可同榜。";}
+  catch(e){$("shareCode").select();$("shareMsg").textContent="已生成战绩码，长按复制发给朋友。";}};
+$("btnShareImport").onclick=()=>{const n=ShareCode.import($("shareCode").value);
+  $("shareMsg").textContent=n?("已导入 "+n+" 条朋友成绩，榜单已更新。"):"战绩码不对，检查后重试。";
+  if(n&&typeof refreshRank==="function")refreshRank();};
 $("btnSubmitScore").onclick=()=>{
   if(G.eoEntry)return;
   const name=($("nickInput").value||"").trim().slice(0,12)||"无名星手";
@@ -1565,7 +1747,7 @@ $("btnSound2").onclick=()=>AudioSys.setSound(!save.sound);
 $("btnRestart").onclick=()=>{AudioSys.play("click");restartCurrent();};
 $("btnHint").onclick=()=>{
   if(G.over||G.paused)return;
-  if(G.hints>=3){$("tip").textContent="本关提示已用完，靠自己啦";return;}
+  if(hintLeft()<=0){$("tip").textContent="今日提示已用完（每日最多10次），明天再来";return;}
   /* 用求解器找一步仍能通关的抽法（含枢纽旋转状态） */
   const aliveTracks=G.tracks.filter(t=>G.alive.has(t.id));
   const clone=aliveTracks.map((t,i)=>({id:i,cells:t.cells,bi:t.bi,hub:t.hub,
@@ -1573,11 +1755,11 @@ $("btnHint").onclick=()=>{
   const sol=solve(clone);
   if(!sol||!sol.length){$("tip").textContent="当前局面无路可走，建议重开本关";return;}
   const step=sol[0],id=clone[step.id].origId,t=G.tracks[id];
-  G.hints++;G.score=Math.max(0,G.score-20);G.hintId=id;G.hintUntil=performance.now()+1600;
+  if(!useHintDaily()){$("tip").textContent="今日提示已用完（每日最多10次）";return;} G.hints++;G.score=Math.max(0,G.score-20);G.hintId=id;G.hintEnd=step.end;G.hintUntil=performance.now()+2100;
   let dirTxt="";
   if(t.bi){const d=step.end==="head"?headDir(t):tailDir(t);
-    dirTxt="，抽箭头朝"+(d[0]===1?"右":d[0]===-1?"左":d[1]===1?"下":"上")+"的一端";}
-  $("tip").textContent="提示：白色发光的"+COLOR_NAMES[t.color]+"色光轨可以抽"+dirTxt+"（-20分，剩"+(3-G.hints)+"次）";
+    dirTxt="朝"+(d[0]===1?"右":d[0]===-1?"左":d[1]===1?"下":"上")+"端";}
+  $("tip").textContent="提示：抽发光的"+COLOR_NAMES[t.color]+"色轨"+dirTxt+" · -20分 · 今日剩"+hintLeft()+"次";
   AudioSys.play("click");updateHUD();};
 function doPause(){if(G.over||G.alive.size===0)return;G.paused=true;
   $("pauseDesc").textContent=(G.mode==="daily"?"每日挑战 "+G.dailyStage+" / 15":G.mode==="endless"?"无尽第 "+G.level+" 轮":"第 "+G.level+" 关")+" · "+CONSTELLATIONS[G.constIdx].name+
