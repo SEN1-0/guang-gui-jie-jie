@@ -156,27 +156,38 @@
 .tab.on{border-color:#C9A227;color:#E7C65A;background:rgba(201,162,39,.1)}
 .rankRow.me{box-shadow:none;border-color:rgba(201,162,39,.7)}
 
-/* ===== 开始界面至简至精: 深石墨黑/哑光暗金/一颗星芒, 去光污染 ===== */
-#scrHome{background:#0B0A08;justify-content:flex-start;padding-top:calc(7vh + env(safe-area-inset-top))}
-#scrHome #homeArt{width:min(196px,58vw);margin-top:2vh}
-#scrHome h1.logo{animation:none;font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:38px;font-weight:600;letter-spacing:.34em;text-indent:.34em;color:#E9E4D6;margin-top:18px}
-#scrHome .hook{margin-top:14px;font-size:14px;font-weight:400;letter-spacing:.14em;color:#C9A227}
-#scrHome .sub{margin-top:8px;font-size:12.5px;letter-spacing:.08em;color:rgba(233,228,214,.48);line-height:1.7}
-#scrHome .menu{max-width:300px;margin-top:34px;gap:12px}
-#scrHome .menu .btn{border-radius:12px}
-#scrHome #btnPlay{padding:17px 0;font-size:17px;letter-spacing:.28em;text-indent:.28em;background:#C9A227;color:#171106;border-color:#C9A227;font-weight:700}
-#scrHome #btnPlay:active{background:#B38F1F}
+/* ===== 开始界面 v2 至简至精: 石墨黑/哑光暗金/单符号/一颗星芒 ===== */
+#scrHome{background:radial-gradient(120% 90% at 50% 32%,#14110B 0%,#0B0A08 62%);justify-content:flex-start;padding-top:calc(6vh + env(safe-area-inset-top))}
+#scrHome::before{content:"";position:absolute;inset:14px;border:1px solid rgba(201,162,39,.14);border-radius:18px;pointer-events:none}
+#scrHome>*{animation:homeUp .55s cubic-bezier(.2,.8,.2,1) both}
+#scrHome>*:nth-child(2){animation-delay:.05s}#scrHome>*:nth-child(3){animation-delay:.1s}
+#scrHome>*:nth-child(4){animation-delay:.15s}#scrHome>*:nth-child(5){animation-delay:.2s}
+#scrHome>*:nth-child(6){animation-delay:.26s}
+@keyframes homeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#scrHome .eyebrow{font-size:10px;letter-spacing:.52em;text-indent:.52em;color:rgba(201,162,39,.75);font-weight:500}
+#scrHome #homeArt{width:min(230px,62vw);margin-top:3.2vh}
+#scrHome h1.logo{animation:none;font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:42px;font-weight:600;letter-spacing:.32em;text-indent:.32em;color:#EDE6D6;margin-top:10px;line-height:1.15}
+#scrHome .rule{display:flex;align-items:center;gap:10px;margin-top:16px;width:168px}
+#scrHome .rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,162,39,.55))}
+#scrHome .rule i:last-child{background:linear-gradient(90deg,rgba(201,162,39,.55),transparent)}
+#scrHome .rule b{width:5px;height:5px;background:#C9A227;transform:rotate(45deg)}
+#scrHome .hook{margin-top:14px;font-size:13.5px;font-weight:400;letter-spacing:.22em;text-indent:.22em;color:rgba(237,230,214,.62)}
+#scrHome .sub{display:none}
+#scrHome .menu{max-width:292px;width:100%;margin-top:36px;gap:12px}
+#scrHome #btnPlay{padding:16px 0;font-size:16.5px;letter-spacing:.3em;text-indent:.3em;background:#C9A227;color:#171106;border:1px solid #C9A227;border-radius:999px;font-weight:700}
+#scrHome #btnPlay:active{background:#B38F1F;transform:scale(.98)}
 #scrHome .row2{gap:12px}
-#scrHome .row2 .btn{padding:13px 0;font-size:14.5px;background:transparent;border:1px solid rgba(201,162,39,.34);color:#E9E4D6}
-#scrHome .navRow{display:flex;justify-content:space-between;margin-top:10px;padding:0 2px}
-#scrHome .navRow .btn{flex:0 1 auto;background:none;border:none;padding:10px 4px;font-size:13.5px;font-weight:400;letter-spacing:.12em;color:rgba(233,228,214,.72)}
+#scrHome .row2 .btn{padding:12px 0;font-size:13.5px;letter-spacing:.05em;background:transparent;border:1px solid rgba(201,162,39,.32);border-radius:999px;color:rgba(237,230,214,.88)}
+#scrHome .navRow{display:flex;justify-content:center;align-items:center;margin-top:14px}
+#scrHome .navRow .btn{flex:0 1 auto;background:none;border:none;padding:8px 10px;font-size:13px;font-weight:400;letter-spacing:.1em;color:rgba(237,230,214,.66);position:relative}
+#scrHome .navRow .btn+.btn::before{content:"";position:absolute;left:-1px;top:50%;width:3px;height:3px;border-radius:50%;background:rgba(201,162,39,.45);transform:translateY(-50%)}
 #scrHome .navRow .btn:active{background:none;color:#E7C65A;transform:none}
-#scrHome .footRow{display:flex;justify-content:center;gap:26px;margin-top:2px}
-#scrHome .footRow .btn{flex:0 1 auto;background:none;border:none;padding:8px 2px;font-size:12px;font-weight:400;letter-spacing:.08em;color:rgba(233,228,214,.4)}
+#scrHome .footRow{display:flex;justify-content:center;gap:22px;margin-top:4px}
+#scrHome .footRow .btn{flex:0 1 auto;background:none;border:none;padding:7px 2px;font-size:11.5px;font-weight:400;letter-spacing:.08em;color:rgba(237,230,214,.38)}
 #scrHome .footRow .btn:active{background:none;color:#E7C65A;transform:none}
-#scrHome #homeProg{margin-top:20px!important;font-size:11px;letter-spacing:.06em;color:rgba(233,228,214,.34)}
-@media (max-height:700px){#scrHome{padding-top:calc(3vh + env(safe-area-inset-top))}#scrHome #homeArt{width:min(140px,44vw)}#scrHome h1.logo{font-size:30px;margin-top:10px}#scrHome .menu{margin-top:20px}#scrHome #btnPlay{padding:14px 0}}
-@media (max-height:500px){#scrHome .menu{display:flex;max-width:300px}#scrHome #homeArt{width:min(84px,26vw)}#scrHome h1.logo{font-size:24px}#scrHome .hook{display:block;font-size:12px;margin-top:6px}#scrHome .sub{display:none}#scrHome .menu{margin-top:12px;gap:8px}#scrHome #btnPlay{padding:11px 0;font-size:15px}#scrHome .row2 .btn{padding:9px 0}#scrHome .navRow{margin-top:2px}#scrHome #homeProg{display:none}}
+#scrHome #homeProg{display:block;margin-top:auto!important;padding-top:22px;font-size:11px;letter-spacing:.08em;color:rgba(237,230,214,.32);text-align:center}
+@media (max-height:700px){#scrHome{padding-top:calc(3vh + env(safe-area-inset-top))}#scrHome #homeArt{width:min(158px,46vw);margin-top:1.6vh}#scrHome h1.logo{font-size:32px}#scrHome .menu{margin-top:22px}#scrHome #btnPlay{padding:14px 0}}
+@media (max-height:500px){#scrHome .menu{display:flex;max-width:292px}#scrHome #homeArt{width:min(92px,28vw);margin-top:4px}#scrHome h1.logo{font-size:25px;margin-top:4px}#scrHome .rule{margin-top:8px}#scrHome .hook{font-size:12px;margin-top:8px}#scrHome .menu{margin-top:14px;gap:8px}#scrHome #btnPlay{padding:11px 0;font-size:15px}#scrHome .row2 .btn{padding:9px 0}#scrHome .navRow{margin-top:4px}#scrHome #homeProg{display:none}}
 </style>
 </head>
 <body>
@@ -201,10 +212,11 @@
 
   <!-- HOME -->
   <div class="overlay" id="scrHome">
+    <div class="eyebrow">LIGHT TRAIL</div>
     <canvas id="homeArt" width="600" height="440"></canvas>
     <h1 class="logo">光轨解结</h1>
-    <div class="hook">只剩最后一根线，你敢点吗？</div>
-    <div class="sub">找准顺序，一根根抽出</div>
+    <div class="rule"><i></i><b></b><i></i></div>
+    <div class="hook">找准顺序 · 一根根抽出</div>
     <div class="menu">
       <button class="btn primary" id="btnPlay">开始游戏</button>
       <div class="row2">
@@ -1881,17 +1893,19 @@ $("btnFailHome").onclick=goHome;
 /* ============ 主页主视觉（程序化星图光轨） ============ */
 function drawHomeArt(){
   const cv=$("homeArt"),ctx=cv.getContext("2d");
-  ctx.fillStyle="#0B0A08";ctx.fillRect(0,0,600,440);
+  ctx.clearRect(0,0,600,440);
   ctx.lineCap="round";ctx.lineJoin="round";
-  /* 单符号: 一根暗金光轨打成结, 大剪影+留白, 无发光 */
-  const knot=[[132,368],[132,128],[392,128],[392,328],[216,328],[216,222],[478,222]];
-  ctx.strokeStyle="rgba(201,162,39,.20)";ctx.lineWidth=34;pathOf(ctx,knot);ctx.stroke();
-  ctx.strokeStyle="#C9A227";ctx.lineWidth=22;pathOf(ctx,knot);ctx.stroke();
-  ctx.strokeStyle="rgba(245,231,196,.85)";ctx.lineWidth=3;
-  ctx.save();ctx.translate(-5,-5);pathOf(ctx,knot);ctx.stroke();ctx.restore();
-  const saveCell=view.cell;view.cell=52;arrowHead(ctx,[478,222],[1,0],"#C9A227");view.cell=saveCell;
-  /* 只留一颗四角星芒 */
-  ctx.fillStyle="#E7C65A";star4(ctx,500,158,16);ctx.fill();
+  /* 单符号: 一根哑光暗金光轨圆角回折成结后抽出, 大剪影+留白, 无发光 */
+  const pts=[[104,356],[104,104],[452,104],[452,316],[196,316],[196,196],[488,196]],R=38;
+  const curve=()=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length-1;i++)ctx.arcTo(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],R);
+    ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);};
+  ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=23;ctx.save();ctx.translate(0,7);curve();ctx.stroke();ctx.restore();
+  ctx.strokeStyle="#C9A227";ctx.lineWidth=20;curve();ctx.stroke();
+  ctx.strokeStyle="rgba(245,231,196,.5)";ctx.lineWidth=3;ctx.save();ctx.translate(-4,-5);curve();ctx.stroke();ctx.restore();
+  ctx.fillStyle="#EDE6D6";ctx.beginPath();ctx.arc(104,356,10,0,7);ctx.fill();
+  ctx.fillStyle="#C9A227";ctx.beginPath();ctx.moveTo(488,176);ctx.lineTo(526,196);ctx.lineTo(488,216);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#E7C65A";star4(ctx,514,92,15);ctx.fill();
 }
 
 /* ============ 地区选择 ============ */
