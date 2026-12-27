@@ -155,6 +155,28 @@
 .tab,.lvbtn{background:rgba(255,255,255,.04);color:#E9E4D6;border:1px solid rgba(201,162,39,.3);border-radius:12px;box-shadow:none;letter-spacing:.08em}
 .tab.on{border-color:#C9A227;color:#E7C65A;background:rgba(201,162,39,.1)}
 .rankRow.me{box-shadow:none;border-color:rgba(201,162,39,.7)}
+
+/* ===== 开始界面至简至精: 深石墨黑/哑光暗金/一颗星芒, 去光污染 ===== */
+#scrHome{background:#0B0A08;justify-content:flex-start;padding-top:calc(7vh + env(safe-area-inset-top))}
+#scrHome #homeArt{width:min(196px,58vw);margin-top:2vh}
+#scrHome h1.logo{animation:none;font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:38px;font-weight:600;letter-spacing:.34em;text-indent:.34em;color:#E9E4D6;margin-top:18px}
+#scrHome .hook{margin-top:14px;font-size:14px;font-weight:400;letter-spacing:.14em;color:#C9A227}
+#scrHome .sub{margin-top:8px;font-size:12.5px;letter-spacing:.08em;color:rgba(233,228,214,.48);line-height:1.7}
+#scrHome .menu{max-width:300px;margin-top:34px;gap:12px}
+#scrHome .menu .btn{border-radius:12px}
+#scrHome #btnPlay{padding:17px 0;font-size:17px;letter-spacing:.28em;text-indent:.28em;background:#C9A227;color:#171106;border-color:#C9A227;font-weight:700}
+#scrHome #btnPlay:active{background:#B38F1F}
+#scrHome .row2{gap:12px}
+#scrHome .row2 .btn{padding:13px 0;font-size:14.5px;background:transparent;border:1px solid rgba(201,162,39,.34);color:#E9E4D6}
+#scrHome .navRow{display:flex;justify-content:space-between;margin-top:10px;padding:0 2px}
+#scrHome .navRow .btn{flex:0 1 auto;background:none;border:none;padding:10px 4px;font-size:13.5px;font-weight:400;letter-spacing:.12em;color:rgba(233,228,214,.72)}
+#scrHome .navRow .btn:active{background:none;color:#E7C65A;transform:none}
+#scrHome .footRow{display:flex;justify-content:center;gap:26px;margin-top:2px}
+#scrHome .footRow .btn{flex:0 1 auto;background:none;border:none;padding:8px 2px;font-size:12px;font-weight:400;letter-spacing:.08em;color:rgba(233,228,214,.4)}
+#scrHome .footRow .btn:active{background:none;color:#E7C65A;transform:none}
+#scrHome #homeProg{margin-top:20px!important;font-size:11px;letter-spacing:.06em;color:rgba(233,228,214,.34)}
+@media (max-height:700px){#scrHome{padding-top:calc(3vh + env(safe-area-inset-top))}#scrHome #homeArt{width:min(140px,44vw)}#scrHome h1.logo{font-size:30px;margin-top:10px}#scrHome .menu{margin-top:20px}#scrHome #btnPlay{padding:14px 0}}
+@media (max-height:500px){#scrHome .menu{display:flex;max-width:300px}#scrHome #homeArt{width:min(84px,26vw)}#scrHome h1.logo{font-size:24px}#scrHome .hook{display:block;font-size:12px;margin-top:6px}#scrHome .sub{display:none}#scrHome .menu{margin-top:12px;gap:8px}#scrHome #btnPlay{padding:11px 0;font-size:15px}#scrHome .row2 .btn{padding:9px 0}#scrHome .navRow{margin-top:2px}#scrHome #homeProg{display:none}}
 </style>
 </head>
 <body>
@@ -182,22 +204,20 @@
     <canvas id="homeArt" width="600" height="440"></canvas>
     <h1 class="logo">光轨解结</h1>
     <div class="hook">只剩最后一根线，你敢点吗？</div>
-    <div class="sub">缠绕的光轨挡住彼此，找准顺序一根根抽出<br>抽完所有光轨，点亮整片星座</div>
+    <div class="sub">找准顺序，一根根抽出</div>
     <div class="menu">
       <button class="btn primary" id="btnPlay">开始游戏</button>
       <div class="row2">
         <button class="btn" id="btnDaily">每日挑战</button>
         <button class="btn" id="btnEndless">无尽星图</button>
       </div>
-      <div class="row2">
+      <div class="navRow">
         <button class="btn" id="btnLevels">选关</button>
         <button class="btn" id="btnAlbum">星座册</button>
-      </div>
-      <div class="row2">
         <button class="btn" id="btnRank">排行榜</button>
-        <button class="btn" id="btnHow">玩法说明</button>
+        <button class="btn" id="btnHow">玩法</button>
       </div>
-      <div class="row2">
+      <div class="footRow">
         <button class="btn" id="btnRegion">地区：未选</button>
         <button class="btn" id="btnSound2">声音开</button>
       </div>
@@ -888,12 +908,11 @@ function refreshHome(){
   const cap=mainCap(),lit=Math.min(save.completed.filter(x=>x<=30).length,30);
   $("btnPlay").textContent=save.completed.length?"继续游戏 · 第 "+effUnlocked()+" 关":"开始游戏";
   $("homeProg").innerHTML="已点亮星座 "+lit+" / 30 · 星星 "+totalStars()+" · 成就 "+save.ach.length+" / "+ACHIEVEMENTS.length+
-    "<br>主线已解锁至第 "+cap+" 关 · 明日新增第 "+(cap+1)+" 关（持续更新）"+
     (save.bestCombo?"<br>最高连锁 ×"+save.bestCombo:"")+(save.dailyBest?" · 每日最佳 "+save.dailyBest:"")+
     (save.dailyStreak>=1?" · 每日连续 "+save.dailyStreak+" 天":"")+(save.endlessBest?" · 无尽最佳 "+save.endlessBest+" 轮":"");
   const ds=dailySetToday();
   $("btnDaily").textContent=ds.done?"每日挑战 · 已完成15关":ds.stage>1?"每日挑战 · 继续 "+ds.stage+" / 15":"每日挑战 · 15关";
-  $("btnRegion").textContent="地区："+regionText(save.region);
+  $("btnRegion").textContent=save.region?("地区："+regionText(save.region)):"选择地区";
 }
 function refreshRank(){
   const mode=G.rankMode,scope=G.rankScope;
@@ -1862,30 +1881,17 @@ $("btnFailHome").onclick=goHome;
 /* ============ 主页主视觉（程序化星图光轨） ============ */
 function drawHomeArt(){
   const cv=$("homeArt"),ctx=cv.getContext("2d");
-  ctx.fillStyle="#0a1128";ctx.fillRect(0,0,600,440);
-  const r=mulberry32(99);
-  for(let i=0;i<110;i++){ctx.globalAlpha=0.25+r()*0.65;ctx.fillStyle="#cfe0ff";
-    ctx.beginPath();ctx.arc(r()*600,r()*440,r()*2+0.5,0,6.29);ctx.fill();}
-  ctx.globalAlpha=1;
-  /* 缠绕光轨示意 */
-  const demo=[
-    {pts:[[90,330],[90,200],[220,200],[220,110]],c:0},
-    {pts:[[160,370],[160,270],[330,270],[330,160]],c:1},
-    {pts:[[260,380],[260,320],[440,320],[440,210]],c:2},
-    {pts:[[370,395],[370,360],[510,360],[510,140]],c:3},
-    {pts:[[90,120],[300,120],[300,60],[470,60]],c:4}
-  ];
+  ctx.fillStyle="#0B0A08";ctx.fillRect(0,0,600,440);
   ctx.lineCap="round";ctx.lineJoin="round";
-  demo.forEach(d=>{
-    ctx.shadowColor=COLORS[d.c];ctx.shadowBlur=18;
-    ctx.strokeStyle=COLORS[d.c];ctx.lineWidth=17;pathOf(ctx,d.pts);ctx.stroke();
-    ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=5;
-    pathOf(ctx,d.pts);ctx.stroke();
-    const a=d.pts[d.pts.length-2],b=d.pts[d.pts.length-1];
-    const dir=[Math.sign(b[0]-a[0]),Math.sign(b[1]-a[1])];
-    const saveCell=view.cell;view.cell=44;arrowHead(ctx,b,dir,COLORS[d.c]);view.cell=saveCell;
-  });
-  drawConstellation(ctx,CONSTELLATIONS[8],{x:430,y:16},140,112,1,true);
+  /* 单符号: 一根暗金光轨打成结, 大剪影+留白, 无发光 */
+  const knot=[[132,368],[132,128],[392,128],[392,328],[216,328],[216,222],[478,222]];
+  ctx.strokeStyle="rgba(201,162,39,.20)";ctx.lineWidth=34;pathOf(ctx,knot);ctx.stroke();
+  ctx.strokeStyle="#C9A227";ctx.lineWidth=22;pathOf(ctx,knot);ctx.stroke();
+  ctx.strokeStyle="rgba(245,231,196,.85)";ctx.lineWidth=3;
+  ctx.save();ctx.translate(-5,-5);pathOf(ctx,knot);ctx.stroke();ctx.restore();
+  const saveCell=view.cell;view.cell=52;arrowHead(ctx,[478,222],[1,0],"#C9A227");view.cell=saveCell;
+  /* 只留一颗四角星芒 */
+  ctx.fillStyle="#E7C65A";star4(ctx,500,158,16);ctx.fill();
 }
 
 /* ============ 地区选择 ============ */
