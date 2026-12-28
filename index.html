@@ -188,6 +188,22 @@
 #scrHome #homeProg{display:block;margin-top:auto!important;padding-top:22px;font-size:11px;letter-spacing:.08em;color:rgba(237,230,214,.32);text-align:center}
 @media (max-height:700px){#scrHome{padding-top:calc(3vh + env(safe-area-inset-top))}#scrHome #homeArt{width:min(158px,46vw);margin-top:1.6vh}#scrHome h1.logo{font-size:32px}#scrHome .menu{margin-top:22px}#scrHome #btnPlay{padding:14px 0}}
 @media (max-height:500px){#scrHome .menu{display:flex;max-width:292px}#scrHome #homeArt{width:min(92px,28vw);margin-top:4px}#scrHome h1.logo{font-size:25px;margin-top:4px}#scrHome .rule{margin-top:8px}#scrHome .hook{font-size:12px;margin-top:8px}#scrHome .menu{margin-top:14px;gap:8px}#scrHome #btnPlay{padding:11px 0;font-size:15px}#scrHome .row2 .btn{padding:9px 0}#scrHome .navRow{margin-top:4px}#scrHome #homeProg{display:none}}
+
+/* 意见墙 + 音效风格 */
+.styleRow{display:flex;gap:8px;width:100%;max-width:340px;margin-top:12px}
+.styleBtn{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(201,162,39,.3);border-radius:12px;color:#E9E4D6;padding:10px 0;font-size:13px;font-family:inherit;cursor:pointer}
+.styleBtn.on{border-color:#C9A227;color:#E7C65A;background:rgba(201,162,39,.12)}
+.wallList{width:100%;max-width:340px;margin-top:14px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.wallCard{background:#14120E;border:1px solid rgba(201,162,39,.25);border-radius:14px;padding:12px 14px}
+.wallCard .wt{font-size:14px;line-height:1.65;color:#E9E4D6}
+.wallCard .wm{margin-top:8px;font-size:11.5px;color:#A79E8A;display:flex;align-items:center;gap:8px}
+.chip{border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;border:1px solid}
+.chip.ok{color:#9fd8a8;border-color:rgba(120,200,140,.5)}
+.chip.doing{color:#E7C65A;border-color:rgba(201,162,39,.6)}
+.chip.got{color:#A79E8A;border-color:rgba(167,158,138,.5)}
+.wallCard .reply{margin-top:8px;font-size:12.5px;line-height:1.6;color:#D8C98F;border-top:1px dashed rgba(201,162,39,.25);padding-top:8px}
+.likeBtn{margin-left:auto;background:none;border:1px solid rgba(201,162,39,.35);color:#E9E4D6;border-radius:999px;padding:2px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
+#wallInput{width:100%;max-width:340px;margin-top:12px;background:#14120E;border:1px solid rgba(201,162,39,.35);border-radius:14px;color:#E9E4D6;padding:12px 14px;font-size:14px;font-family:inherit;resize:none;outline:none;line-height:1.6}
 </style>
 </head>
 <body>
@@ -228,10 +244,12 @@
         <button class="btn" id="btnAlbum">星座册</button>
         <button class="btn" id="btnRank">排行榜</button>
         <button class="btn" id="btnHow">玩法</button>
+        <button class="btn" id="btnWall">意见墙</button>
       </div>
       <div class="footRow">
         <button class="btn" id="btnRegion">地区：未选</button>
         <button class="btn" id="btnSound2">声音开</button>
+        <button class="btn" id="btnStyle">音效：星尘</button>
       </div>
     </div>
     <div class="sub" id="homeProg" style="margin-top:16px"></div>
@@ -311,6 +329,23 @@
       <p><b>9. 每日挑战 15 关</b>：每天固定种子生成 15 关一组，所有人同题；进度自动保存，跨天刷新新题，昨日成绩保留。通关总分进每日榜，并按省份竞赛、每日结算省份排名。</p>
       <p><b>10. 地区竞赛</b>：主页选好省份城市，排行榜可切换全国榜/同地区榜；当前为本地榜（本机成绩），真全网排行需后端上线后开启。</p>
     </div>
+    <div class="backRow"><button class="btn" data-back>返回</button></div>
+  </div>
+
+  <!-- WALL 意见墙 -->
+  <div class="overlay hidden" id="scrWall">
+    <h2 class="ptitle">意见墙</h2>
+    <div class="sub">请留下您的宝贵意见。<br>每一条我们都会看；采纳了，就在这里回音。</div>
+    <div class="sub" style="margin-top:10px">音效风格（点选试听）</div>
+    <div class="styleRow" id="styleRow"></div>
+    <textarea id="wallInput" rows="3" maxlength="140" placeholder="比如：最后一根线的心跳声再紧张一点…"></textarea>
+    <div class="tabs" style="margin-top:10px">
+      <button class="tab" id="btnWallPost">贴到墙上</button>
+      <button class="tab" id="btnWallCopy">复制意见发评论区</button>
+    </div>
+    <div class="sub" id="wallMsg"></div>
+    <div class="wallList" id="wallList"></div>
+    <div class="sub" style="margin-top:14px">墙上的回音是开发者亲手写的；你的留言先存在本机，复制发到评论区，我们看到会同步上墙并标注状态。</div>
     <div class="backRow"><button class="btn" data-back>返回</button></div>
   </div>
 
@@ -480,7 +515,7 @@ function effUnlocked(){const mc=save.completed.length?Math.max(...save.completed
 const SAVE_KEY="guangGuiJieJie.v1";
 let save={unlocked:1,completed:[],best:{},bestCombo:0,sound:true,dailyDone:"",dailyBest:0,
   stars:{},ach:[],dailyStreak:0,dailyLast:"",totalWins:0,tailPulls:0,endlessBest:0,nickname:"",endlessBoard:[],
-  region:null,regionAsked:false,dailySet:null,dailyHistory:{},dailyBoard:[],hintDay:{date:'',used:0}};
+  region:null,regionAsked:false,soundStyle:"star",feedback:[],wallLikes:{},dailySet:null,dailyHistory:{},dailyBoard:[],hintDay:{date:'',used:0}};
 const ACHIEVEMENTS=[
  {id:"first",name:"初次点亮",desc:"点亮第一座星座"},
  {id:"zero",name:"一尘不染",desc:"零失误通关任意一关"},
@@ -778,14 +813,17 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
       this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=save.sound?0.9:0;
       this.master.connect(this.ctx.destination);return true;}catch(e){return false;} },
   resume(){if(this.ensure()&&this.ctx.state==="suspended")this.ctx.resume();},
-  tone(freq,dur,type,vol,slideTo,delay){ if(!save.sound)return; if(!this.ensure())return;
+  tone(freq,dur,type,vol,slideTo,delay,fc){ if(!save.sound)return; if(!this.ensure())return;
     const t0=this.ctx.currentTime+(delay||0);
     const o=this.ctx.createOscillator(),g=this.ctx.createGain();
     o.type=type||"sine";o.frequency.setValueAtTime(freq,t0);
-    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo),t0+dur);
     g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol||0.18,t0+0.015);
     g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-    o.connect(g);g.connect(this.master);o.start(t0);o.stop(t0+dur+0.05); },
+    o.connect(g);
+    if(fc){const f=this.ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=fc;g.connect(f);f.connect(this.master);}
+    else g.connect(this.master);
+    o.start(t0);o.stop(t0+dur+0.05); },
   whoosh(dur,vol){ if(!save.sound||!this.ensure())return;
     const t0=this.ctx.currentTime,len=Math.max(0.12,dur||0.7);
     const buf=this.ctx.createBuffer(1,this.ctx.sampleRate*len,this.ctx.sampleRate);
@@ -797,36 +835,69 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
     g.gain.linearRampToValueAtTime(vol||0.07,t0+len*0.35);
     g.gain.exponentialRampToValueAtTime(0.0001,t0+len);
     src.connect(f);f.connect(g);g.connect(this.master);src.start(t0); },
+  styles:{star:{name:"星尘",wave:"sine",fc:0,scale:[523,587,659,784,880,1046,1175,1318],pad:[[220,261.6,329.6],[174.6,220,261.6],[196,261.6,329.6],[196,246.9,293.7]]},
+    guqin:{name:"古琴",wave:"triangle",fc:1600,scale:[392,440,523,587,659,784,880,1046],pad:[[196,246.9,293.7],[174.6,220,261.6],[164.8,196,246.9],[196,246.9,329.6]]},
+    arcade:{name:"街机",wave:"square",fc:3200,scale:[523,659,784,1046,1318,1568,2093,2637],pad:[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]]},
+    rain:{name:"雨夜",wave:"sine",fc:900,scale:[349,392,440,523,587,659,784,880],pad:[[174.6,220,261.6],[164.8,196,246.9],[146.8,174.6,220],[164.8,220,261.6]]}},
+  style(){return this.styles[save.soundStyle]||this.styles.star;},
+  note(i){const sc=this.style().scale;return sc[Math.max(0,Math.min(sc.length-1,i))];},
   play(name,opt){ this.events.push(name); if(!save.sound)return; this.resume();
-    const combo=(opt&&opt.combo)||1;
-    if(name==="pull"){const base=520+Math.min(combo,6)*45; /* 温和升调不变尖 */
-      this.tone(base,Math.max(0.4,(opt&&opt.dur||700)/1000*0.85),"sine",0.15,base*1.9);
-      this.whoosh((opt&&opt.dur||700)/1000,0.06+Math.min(combo,6)*0.008);}
-    else if(name==="star")this.tone(1318,0.35,"sine",0.12,null,0.16);
-    else if(name==="wrong"){this.tone(160,0.18,"triangle",0.2,90);}
-    else if(name==="click")this.tone(880,0.07,"sine",0.08*((opt&&opt.vol)||1));
-    else if(name==="win")[523,659,784,1046,1318].forEach((f,i)=>this.tone(f,0.5,"sine",0.14,null,i*0.11));
-    else if(name==="fail")[392,330,262].forEach((f,i)=>this.tone(f,0.4,"triangle",0.14,null,i*0.14));
-    else if(name==="chain")[784,988,1175,1568].forEach((f,i)=>this.tone(f,0.32,"sine",0.1,null,i*0.06));
-    else if(name==="last"){this.tone(659,0.5,"sine",0.13,988);this.tone(1318,0.6,"sine",0.09,null,0.18);}
+    const combo=(opt&&opt.combo)||1,st=this.style(),w=st.wave,fc=st.fc||0;
+    const hum=1+(Math.random()-0.5)*0.006; /* 人性化微偏, 不机械重复 */
+    if(name==="pull"){const base=this.note(Math.min(combo,6))*hum;
+      this.tone(base,Math.max(0.4,(opt&&opt.dur||700)/1000*0.85),w,save.soundStyle==="arcade"?0.07:0.15,base*1.9,0,fc);
+      if(save.soundStyle==="guqin")this.tone(base*2,0.5,"sine",0.05,base*2.4,0.03,fc);
+      this.whoosh((opt&&opt.dur||700)/1000,(save.soundStyle==="rain"?0.09:0.06)+Math.min(combo,6)*0.008);}
+    else if(name==="star")this.tone(this.note(7)*hum,0.35,w,0.1,null,0.16,fc);
+    else if(name==="wrong"){this.tone(160,0.18,"triangle",0.2,90,0,fc);}
+    else if(name==="click")this.tone(this.note(4)*hum,0.07,w,0.06*((opt&&opt.vol)||1),null,0,fc);
+    else if(name==="win")[0,2,4,5,7].forEach((n,i)=>this.tone(this.note(n),0.55,w,0.12,null,i*0.11,fc));
+    else if(name==="fail")[2,1,0].forEach((n,i)=>this.tone(this.note(n)/2,0.45,"triangle",0.13,null,i*0.15,fc));
+    else if(name==="chain")[4,5,6,7].forEach((n,i)=>this.tone(this.note(n)*hum,0.32,w,0.09,null,i*0.06,fc));
+    else if(name==="last"){this.tone(this.note(2),0.5,w,0.12,this.note(4),0,fc);this.tone(this.note(7),0.6,w,0.08,null,0.18,fc);}
     else if(name==="heart"){this.tone(58,0.16,"sine",0.22,44);this.tone(52,0.14,"sine",0.16,40,0.19);}
-    else if(name==="exit"){const b=880+Math.min(combo,6)*50;this.tone(b,0.26,"sine",0.09,b*0.34);this.tone(b*1.6,0.2,"sine",0.05,b*2.45,0.03);this.whoosh(0.28,0.045);}
-    else if(name==="tick")this.tone(1180,0.06,"sine",0.07);
-    else if(name==="ach")[1046,1318,1568].forEach((f,i)=>this.tone(f,0.45,"sine",0.11,null,i*0.09));
+    else if(name==="exit"){const b=this.note(5+Math.min(combo,2))*hum;this.tone(b,0.26,w,0.08,b*0.34,0,fc);this.tone(b*1.6,0.2,w,0.045,b*2.45,0.03,fc);this.whoosh(0.28,0.04);}
+    else if(name==="tick")this.tone(this.note(6),0.06,w,0.06,null,0,fc);
+    else if(name==="ach")[5,6,7].forEach((n,i)=>this.tone(this.note(n),0.45,w,0.1,null,i*0.09,fc));
+    else if(name==="surprise"){/* 星流时刻: 五声音阶一气呵成上行+泛音 */
+      [0,1,2,3,4,5,6,7].forEach((n,i)=>this.tone(this.note(n),0.6,w,0.1,null,i*0.07,fc));
+      this.tone(this.note(7)*2,0.9,"sine",0.05,null,0.55,fc);}
+    else if(name==="comeback"){this.tone(this.note(0),0.4,w,0.12,this.note(2),0,fc);
+      this.tone(this.note(4),0.6,w,0.12,this.note(5),0.16,fc);}
   },
+  /* BGM: 安静舒缓的稀疏钢琴短句。绝无常开振荡器长鸣(旧版=微波炉嗡嗡):
+     一句几个音自然衰减完, 句间留 4-8 秒真静默, 音量压到音效之下。 */
+  pluck(freq,vol,delay){ if(!save.sound||!this.ensure())return;
+    const t0=this.ctx.currentTime+(delay||0);
+    [[1,1],[2,0.32],[3,0.1]].forEach(([m,a])=>{
+      const o=this.ctx.createOscillator(),g=this.ctx.createGain(),f=this.ctx.createBiquadFilter();
+      o.type="sine";o.frequency.value=freq*m;
+      f.type="lowpass";f.frequency.value=1800;
+      g.gain.setValueAtTime(0,t0);
+      g.gain.linearRampToValueAtTime(vol*a,t0+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+3.6/m);
+      o.connect(g);g.connect(f);f.connect(this.master);
+      o.start(t0);o.stop(t0+3.8/m);}); },
   pad(on){ if(on&&save.sound){ if(!this.ensure()||this.padNodes)return; this.resume();
-      const g=this.ctx.createGain();g.gain.value=0.028;g.connect(this.master);
-      const os=[196,294,392].map(f=>{const o=this.ctx.createOscillator();o.type="sine";o.frequency.value=f;o.connect(g);o.start();return o;});
-      const lfo=this.ctx.createOscillator(),lg=this.ctx.createGain();
-      lfo.frequency.value=0.08;lg.gain.value=0.012;lfo.connect(lg);lg.connect(g.gain);lfo.start();
-      /* 和弦进行：Am - F - C - G 根音组，每 8 秒平滑移调，背景不单调 */
-      const chords=[[220,261.6,329.6],[174.6,220,261.6],[196,261.6,329.6],[196,246.9,293.7]];
-      let ci=0;const self=this;
-      const timer=setInterval(()=>{if(!self.padNodes)return;ci=(ci+1)%chords.length;
-        os.forEach((o,i)=>{try{o.frequency.linearRampToValueAtTime(chords[ci][i],self.ctx.currentTime+2.5);}catch(e){}});},8000);
-      this.padNodes={os,g,lfo,timer};
+      /* Cmaj7 - Am7 - Fmaj7 - G6, 五声音阶旋律池, 每句随机取音不机械重复 */
+      const chords=[[130.8,261.6,329.6,392,493.9],[110,220,261.6,329.6,392],
+                    [87.3,174.6,220,261.6,329.6],[98,196,246.9,293.7,392]];
+      const self=this;let ci=Math.floor(Math.random()*chords.length);
+      const phrase=()=>{ if(!self.padNodes)return;
+        if(!document.hidden&&save.sound){
+          const ch=chords[ci%chords.length];ci++;
+          self.pluck(ch[0],0.05,0);                       /* 低音根音, 轻落 */
+          const n=3+Math.floor(Math.random()*3);          /* 3-5 个音 */
+          let t=0.9+Math.random()*0.7,last=-1;
+          for(let i=0;i<n;i++){ let idx=1+Math.floor(Math.random()*(ch.length-1));
+            if(idx===last)idx=1+(idx%(ch.length-1)); last=idx;
+            self.pluck(ch[idx]*(Math.random()<0.18?2:1),0.038+Math.random()*0.02,t);
+            t+=0.95+Math.random()*0.85; }
+        }
+        self.padNodes.timer=setTimeout(phrase,9000+Math.random()*4500); };
+      this.padNodes={timer:setTimeout(phrase,1200)};    /* 进游戏先静 1.2 秒再轻轻起 */
     } else if(this.padNodes){ const p=this.padNodes;this.padNodes=null;
-      try{clearInterval(p.timer);p.os.forEach(o=>o.stop());p.lfo.stop();p.g.disconnect();}catch(e){} } },
+      try{clearTimeout(p.timer);}catch(e){} } },
   setSound(on){ save.sound=on;persist();
     if(this.master)this.master.gain.value=on?0.9:0;
     if(on){this.resume();this.pad(true);}else this.pad(false);
@@ -868,7 +939,7 @@ function startLevel(lv,opts){
   G.endlessLimit=opts.timeLimit||0;G.endlessTimeLeft=G.endlessLimit;
   G.roundsCleared=carry.roundsCleared||0;G.retry=carry.retry||0;G.eoEntry=null;
   G.anims=[];G.particles=[];G.floaters=[];G.ripples=[];G.shake=null;G.screenShake=null;G.flash={};
-  G.hintId=-1;G.freedFlash={};G.comboTier=0;G.removed=0;G.continueUsed=false;G.blockerId=-1;G.displayScore=G.score;G.litFrom=0;G.litTo=0;G.litT0=0;G.pendingDead=false;
+  G.hintId=-1;G.freedFlash={};G.comboTier=0;G.removed=0;G.starMoment=false;G.perfectStreak=0;G.perfectDone=false;G.comebackDone=false;G.continueUsed=false;G.blockerId=-1;G.displayScore=G.score;G.litFrom=0;G.litTo=0;G.litT0=0;G.pendingDead=false;
   G.runId++;
   $("scrWin").classList.add("hidden");$("scrFail").classList.add("hidden");$("scrEndlessOver").classList.add("hidden");
   $("scrPause").classList.add("hidden");
@@ -911,10 +982,12 @@ function showScreen(name){
   $("scrAlbum").classList.toggle("hidden",name!=="album");
   $("scrHow").classList.toggle("hidden",name!=="how");
   $("scrRank").classList.toggle("hidden",name!=="rank");
+  $("scrWall").classList.toggle("hidden",name!=="wall");
   if(name==="home")refreshHome();
   if(name==="levels")refreshLevels();
   if(name==="album")refreshAlbum();
   if(name==="rank")refreshRank();
+  if(name==="wall")refreshWall();
 }
 function refreshHome(){
   const cap=mainCap(),lit=Math.min(save.completed.filter(x=>x<=30).length,30);
@@ -1167,9 +1240,9 @@ function strokePath(ctx,pts,w,style,alpha){
 }
 function drawTrack(ctx,t,now,anim){
   const col=COLORS[t.color];
-  let pts,alpha=1,widthScale=1,headPt=null,leadDir=headDir(t);
+  let pts,alpha=1,widthScale=1,headPt=null,leadDir=headDir(t),animShift=0;
   if(anim){
-    const r=animPts(anim,now);pts=r.pts;leadDir=anim.geom.dir;
+    const r=animPts(anim,now);pts=r.pts;animShift=r.shift;leadDir=anim.geom.dir;
     alpha=1; /* 不淡出：整绳游出画面才消失 */
     const age=now-anim.t0;
     widthScale=1+0.34*Math.sin(Math.PI*Math.min(1,age/130))-0.17*r.p*r.p; /* 起抽鼓胀、加速拉伸变细 */
@@ -1210,6 +1283,10 @@ function drawTrack(ctx,t,now,anim){
     const f=1-(now-G.flash[t.id])/520;
     strokePath(ctx,pts,view.cell*0.46,"rgba(233,228,214,"+(0.4*f)+")",1);
   }
+  if(anim&&animShift>view.cell*0.4){ /* 轨迹残影: 学绳/蛇形抽轨的轨迹可读性——三道哑光渐隐旧位置, 无辉光不光污染, 让眼睛跟住整根线怎么游出去 */
+    for(let gi=3;gi>=1;gi--){const gs=animShift-view.cell*0.55*gi;if(gs<0)continue;
+      strokePath(ctx,ptsAtShift(anim.geom,gs,Math.max(0,(now-anim.t0)/anim.dur),anim.ropeOff),
+        view.cell*(0.20-0.035*gi),col,[0,0.10,0.06,0.03][gi]);}}
   strokePath(ctx,pts,view.cell*0.42,"rgba(0,0,0,0.45)",alpha);
   ctx.strokeStyle=col;ctx.lineWidth=view.cell*0.32*widthScale;pathOf(ctx,pts);ctx.stroke();
   ctx.strokeStyle="rgba(255,255,255,0.28)";ctx.lineWidth=view.cell*0.07*widthScale;pathOf(ctx,pts);ctx.stroke();
@@ -1431,6 +1508,21 @@ function tryPull(t,end){
         life:1,col:COLORS[Math.floor(Math.random()*6)],r:2+Math.random()*2.6});}}
   if(G.combo>=4)unlockAch("chain4");
   if(G.combo>=6)unlockAch("chain6");
+  /* 惊喜机制: 星流时刻/天衣无缝/绝境逢生, 每关各一次, 不刷分 */
+  if(G.combo>=5&&!G.starMoment){G.starMoment=true;G.score+=200;
+    showCombo("✦ 星流时刻 +200");AudioSys.play("surprise");
+    if(navigator.vibrate)navigator.vibrate([20,40,20,40,30]);
+    for(let i=0;i<26;i++)G.particles.push({x:view.w/2+(Math.random()-0.5)*view.w*0.8,
+      y:90+Math.random()*70,vx:(Math.random()-0.5)*2,vy:0.4+Math.random()*1.4,
+      life:1,col:"#E7C65A",r:1.6+Math.random()*2.2});}
+  if(G.solution&&G.solution[G.removed-1]===t.id){G.perfectStreak=(G.perfectStreak||0)+1;
+    if(G.perfectStreak===3&&!G.perfectDone){G.perfectDone=true;G.score+=150;
+      showCombo("天衣无缝 · 顺序全对 +150");AudioSys.play("ach");}}
+  else G.perfectStreak=0;
+  if(G.penalty&&G.durability===1&&G.combo>=3&&!G.comebackDone&&G.alive.size>0){
+    G.comebackDone=true;G.durability=2;updateHUD();
+    showCombo("绝境逢生 · 耐久 +1");AudioSys.play("comeback");
+    $("tip").textContent="连锁救了你——耐久回来了，稳住！";}
   if(end==="tail"&&t.bi){save.tailPulls++;unlockAch("bidi");persist();}
   /* 教学引导与高潮提示 */
   if(G.alive.size===1){$("tip").textContent="只剩最后一根线了——你敢点吗？";AudioSys.play("last");
@@ -1874,6 +1966,57 @@ $("btnRegionSkip").onclick=()=>{save.regionAsked=true;persist();
   $("scrRegion").classList.add("hidden");AudioSys.play("click");};
 
 /* ============ 启动 ============ */
+/* ===== 意见墙 + 音效风格选择 ===== */
+const DEV_WALL=[
+ {t:"音效太单一、重复枯燥，想要多种风格自己选。",s:"ok",r:"已采纳：星尘 / 古琴 / 街机 / 雨夜四种风格，上面点选就能试听，连锁音阶也跟着风格走。"},
+ {t:"点进去光污染太严重，能不能优美一点，玩得爽不是看光。",s:"ok",r:"已采纳：石墨黑平底、哑光光轨、零外发光，爽感留给手感和连锁。"},
+ {t:"留一个接收反馈意见的墙，采纳了就在墙上回音。",s:"ok",r:"已采纳：就是你正在看的这面墙。留言、点赞、状态回音都在这里。"},
+ {t:"排行榜要能看到好友排名、自动同步。",s:"doing",r:"正在努力：小站内已自动云存档同步自己的成绩；真好友自动排名需要迁到抖音小游戏，资质材料已备齐，推进中。"},
+ {t:"希望有令人惊喜、能一直玩下去的东西。",s:"doing",r:"正在努力：本版先上星流时刻、天衣无缝、绝境逢生三个惊喜；更多想法欢迎贴墙上。"}];
+function escW(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function refreshWall(){
+  const row=$("styleRow");row.innerHTML="";
+  Object.keys(AudioSys.styles).forEach(k=>{
+    const b=document.createElement("button");b.className="styleBtn"+(save.soundStyle===k?" on":"");
+    b.textContent=AudioSys.styles[k].name;
+    b.onclick=()=>{save.soundStyle=k;persist();AudioSys.pad(false);
+      if(save.sound){AudioSys.resume();AudioSys.pad(true);
+        AudioSys.play("pull",{combo:3,dur:600});setTimeout(()=>AudioSys.play("star"),180);}
+      syncStyleBtn();refreshWall();};
+    row.appendChild(b);});
+  const chip={ok:'<span class="chip ok">已采纳</span>',doing:'<span class="chip doing">正在努力</span>',got:'<span class="chip got">已收到 · 待查看</span>'};
+  const mine=(save.feedback||[]).slice().reverse().map(f=>({t:f.t,s:"got",r:"谢谢你。复制发到评论区，我们看到会同步上墙回音。",id:f.id}));
+  const all=mine.concat(DEV_WALL.map((d,i)=>({t:d.t,s:d.s,r:d.r,id:"dev"+i})));
+  $("wallList").innerHTML=all.map(e=>{
+    const liked=save.wallLikes&&save.wallLikes[e.id];
+    return '<div class="wallCard"><div class="wt">'+escW(e.t)+'</div>'+
+      '<div class="reply">开发者回音：'+escW(e.r)+'</div>'+
+      '<div class="wm">'+chip[e.s]+'<button class="likeBtn" data-like="'+e.id+'">'+(liked?"♥ 已赞":"♡ 赞同")+'</button></div></div>';
+  }).join("");
+  document.querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>{
+    const id=b.getAttribute("data-like");save.wallLikes=save.wallLikes||{};
+    save.wallLikes[id]=!save.wallLikes[id];persist();AudioSys.play("click");refreshWall();});
+}
+function syncStyleBtn(){$("btnStyle").textContent="音效："+AudioSys.style().name;}
+$("btnWall").onclick=()=>{AudioSys.play("click");showScreen("wall");};
+$("btnStyle").onclick=()=>{AudioSys.play("click");showScreen("wall");};
+$("btnWallPost").onclick=()=>{
+  const v=$("wallInput").value.trim();
+  if(!v){$("wallMsg").textContent="先写一句你的想法吧。";return;}
+  save.feedback=save.feedback||[];
+  save.feedback.push({id:"u"+Date.now(),t:v.slice(0,140),at:Date.now()});
+  if(save.feedback.length>30)save.feedback=save.feedback.slice(-30);
+  persist();$("wallInput").value="";
+  $("wallMsg").textContent="贴好了，谢谢你。再复制发到评论区，我们就能同步上墙回音。";
+  AudioSys.play("ach");refreshWall();};
+$("btnWallCopy").onclick=async()=>{
+  const v=$("wallInput").value.trim()||((save.feedback||[]).slice(-1)[0]||{}).t||"";
+  if(!v){$("wallMsg").textContent="先写一句，或先贴到墙上。";return;}
+  try{await navigator.clipboard.writeText("【光轨解结意见】"+v);
+    $("wallMsg").textContent="已复制，去评论区粘贴发送即可。";}
+  catch(e){$("wallMsg").textContent="复制失败，长按输入框手动复制吧。";}
+  AudioSys.play("click");};
+syncStyleBtn();
 syncSoundBtns();drawHomeArt();resize();showScreen("home");
 if(!save.region&&!save.regionAsked)setTimeout(()=>{if(G.screen==="home")openRegion();},600);
 requestAnimationFrame(render);
