@@ -209,6 +209,64 @@
 .wallCard .reply{margin-top:8px;font-size:12.5px;line-height:1.6;color:#D8C98F;border-top:1px dashed rgba(201,162,39,.25);padding-top:8px}
 .likeBtn{margin-left:auto;background:none;border:1px solid rgba(201,162,39,.35);color:#E9E4D6;border-radius:999px;padding:2px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
 #wallInput{width:100%;max-width:340px;margin-top:12px;background:#14120E;border:1px solid rgba(201,162,39,.35);border-radius:14px;color:#E9E4D6;padding:12px 14px;font-size:14px;font-family:inherit;resize:none;outline:none;line-height:1.6}
+
+/* ===== 多风格解锁定制: CSS 变量设计令牌 (JS THEMES 注册表驱动, 新风格只加一条注册) ===== */
+:root{--bg0:#12141D;--bg1:#0E0D12;--bg2:#0B0A08;--pool1:rgba(95,168,196,.16);--pool2:rgba(201,162,39,.14);
+--ink:#EDE6D6;--ink-dim:rgba(237,230,214,.82);--muted:#A79E8A;--accent:#C9A227;--accent2:#E7C65A;
+--accent-rgb:201,162,39;--on-accent:#171106;--panel:rgba(255,255,255,.045);--panel2:linear-gradient(180deg,#1C1B23,#14120E);
+--line:rgba(201,162,39,.34);--logo-grad:linear-gradient(180deg,#FFF6DE,#EDE6D6 55%,#C9B98A)}
+body{color:var(--ink)}
+#app{background:radial-gradient(85% 42% at 88% 4%,var(--pool1),transparent 62%),radial-gradient(80% 46% at 8% 98%,var(--pool2),transparent 64%),linear-gradient(180deg,var(--bg0),var(--bg1) 46%,var(--bg2))}
+#app::after{color:rgba(var(--accent-rgb),.34)}
+#bar::after{color:var(--muted)}
+.overlay{background:radial-gradient(85% 42% at 88% 4%,var(--pool1),transparent 62%),radial-gradient(80% 46% at 8% 98%,var(--pool2),transparent 64%),linear-gradient(180deg,var(--bg0),var(--bg2) 58%)}
+#scrHome{background:radial-gradient(90% 55% at 82% 6%,var(--pool1),transparent 60%),radial-gradient(90% 60% at 12% 96%,var(--pool2),transparent 62%),radial-gradient(120% 90% at 50% 32%,var(--bg0),var(--bg1) 55%,var(--bg2))}
+#scrHome::before{border-color:rgba(var(--accent-rgb),.16)}
+#scrHome::after{color:rgba(var(--accent-rgb),.32)}
+#scrHome .eyebrow{color:rgba(var(--accent-rgb),.8)}
+#scrHome h1.logo{background:var(--logo-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#scrHome .rule i{background:linear-gradient(90deg,transparent,rgba(var(--accent-rgb),.55))}
+#scrHome .rule i:last-child{background:linear-gradient(90deg,rgba(var(--accent-rgb),.55),transparent)}
+#scrHome .rule b{background:var(--accent)}
+#scrHome .hook{color:var(--ink-dim)}
+#scrHome #btnPlay{background:linear-gradient(180deg,var(--accent2),var(--accent) 55%,var(--accent));color:var(--on-accent);border-color:var(--accent)}
+#scrHome .row2 .btn{border-color:var(--line);color:var(--ink-dim);background:var(--panel)}
+#scrHome .navRow .btn,#scrHome .footRow .btn{color:var(--ink-dim)}
+#scrHome .navRow .btn:active,#scrHome .footRow .btn:active{color:var(--accent2)}
+#scrHome .navRow .btn+.btn::before{background:rgba(var(--accent-rgb),.45)}
+#scrHome #homeProg{color:var(--muted)}
+.btn{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn:active{background:rgba(var(--accent-rgb),.16)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.tab,.lvbtn{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.tab.on{border-color:var(--accent);color:var(--accent2);background:rgba(var(--accent-rgb),.12)}
+.pill{border-color:var(--line)} .pill small,#hud .cname,.sub{color:var(--muted)}
+#tip{color:var(--ink-dim)}
+.card,.ach,.rankRow,.wallCard{background:var(--panel2);border-color:var(--line)}
+.card .st,.ach .ad,.rankRow .meta,.wallCard .wm{color:var(--muted)}
+.ach .an,.rankRow .no{color:var(--accent2)}
+.modal{background:var(--panel2);border-color:var(--line);color:var(--ink)}
+.modal .desc{color:var(--ink-dim)}
+.styleBtn{background:var(--panel);border-color:var(--line);color:var(--ink)}
+.styleBtn.on{border-color:var(--accent);color:var(--accent2);background:rgba(var(--accent-rgb),.12)}
+#wallInput,.nickInput,.regionSel{background:var(--bg2);border-color:var(--line);color:var(--ink)}
+.wallCard .wt{color:var(--ink)} .wallCard .reply{color:var(--accent2);border-top-color:rgba(var(--accent-rgb),.3)}
+.likeBtn{border-color:var(--line);color:var(--ink)}
+.progBar{background:rgba(var(--accent-rgb),.18)} .progBar i{background:var(--accent)}
+.how{color:var(--ink)} .how b{color:var(--accent2)}
+/* 风格馆 */
+.themeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:344px;margin-top:16px}
+.themeCard{border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);background:var(--panel2);transition:transform .12s ease}
+.themeCard:active{transform:scale(.97)}
+.themeCard.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.themeCard.lock{opacity:.55;cursor:default}
+.themePrev{height:54px;border-radius:10px;position:relative;overflow:hidden;margin-bottom:10px}
+.themePrev i{position:absolute;left:12px;right:12px;top:50%;height:7px;border-radius:99px;transform:translateY(-50%)}
+.themePrev b{position:absolute;right:14px;top:8px;font-size:13px}
+.themeCard .tn{font-size:15px;font-weight:800;letter-spacing:.06em}
+.themeCard .td{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:3px;min-height:34px}
+.themeCard .tm{font-size:11.5px;margin-top:7px;color:var(--accent2);font-weight:700}
+.themeDots{display:flex;gap:5px;margin-top:8px}.themeDots span{width:13px;height:13px;border-radius:50%}
 </style>
 </head>
 <body>
@@ -249,6 +307,7 @@
         <button class="btn" id="btnAlbum">星座册</button>
         <button class="btn" id="btnRank">排行榜</button>
         <button class="btn" id="btnHow">玩法</button>
+        <button class="btn" id="btnTheme">风格馆</button>
         <button class="btn" id="btnWall">意见墙</button>
       </div>
       <div class="footRow">
@@ -334,6 +393,17 @@
       <p><b>9. 每日挑战 15 关</b>：每天固定种子生成 15 关一组，所有人同题；进度自动保存，跨天刷新新题，昨日成绩保留。通关总分进每日榜，并按省份竞赛、每日结算省份排名。</p>
       <p><b>10. 地区竞赛</b>：主页选好省份城市，排行榜可切换全国榜/同地区榜；当前为本地榜（本机成绩），真全网排行需后端上线后开启。</p>
     </div>
+    <div class="backRow"><button class="btn" data-back>返回</button></div>
+  </div>
+
+
+  <!-- THEMES 风格馆 -->
+  <div class="overlay hidden" id="scrTheme">
+    <h2 class="ptitle">风格馆</h2>
+    <div class="sub">通关解锁全局风格，换上就是你的样子。<br>主页、棋盘、光轨、按钮一起变。</div>
+    <div class="sub" id="themeProg" style="margin-top:10px"></div>
+    <div class="themeGrid" id="themeGrid"></div>
+    <div class="sub" style="margin-top:14px">新风格会继续上架，意见墙告诉我们你想要哪种。</div>
     <div class="backRow"><button class="btn" data-back>返回</button></div>
   </div>
 
@@ -427,7 +497,7 @@
 const $=id=>document.getElementById(id);
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
-const COLORS=["#D9A441","#4FA3C0","#C96F7B","#79B473","#8F83D6","#D0834F"];const COLORS_DEEP=["#7A5514","#245A6E","#74333E","#3E6339","#4E4486","#7E4522"];
+let COLORS=["#D9A441","#4FA3C0","#C96F7B","#79B473","#8F83D6","#D0834F"];let COLORS_DEEP=["#7A5514","#245A6E","#74333E","#3E6339","#4E4486","#7E4522"];
 const COLOR_NAMES=["金","蓝","粉","绿","紫","橙"];
 
 /* ============ 星座（原创命名与图案） ============ */
@@ -520,7 +590,7 @@ function effUnlocked(){const mc=save.completed.length?Math.max(...save.completed
 const SAVE_KEY="guangGuiJieJie.v1";
 let save={unlocked:1,completed:[],best:{},bestCombo:0,sound:true,dailyDone:"",dailyBest:0,
   stars:{},ach:[],dailyStreak:0,dailyLast:"",totalWins:0,tailPulls:0,endlessBest:0,nickname:"",endlessBoard:[],
-  region:null,regionAsked:false,soundStyle:"star",feedback:[],wallLikes:{},dailySet:null,dailyHistory:{},dailyBoard:[],hintDay:{date:'',used:0}};
+  region:null,regionAsked:false,soundStyle:"star",theme:"classic",feedback:[],wallLikes:{},dailySet:null,dailyHistory:{},dailyBoard:[],hintDay:{date:'',used:0}};
 const ACHIEVEMENTS=[
  {id:"first",name:"初次点亮",desc:"点亮第一座星座"},
  {id:"zero",name:"一尘不染",desc:"零失误通关任意一关"},
@@ -546,6 +616,83 @@ function hintLeft(){const d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+
   if(!save.hintDay||save.hintDay.date!==key){save.hintDay={date:key,used:0};persist();}
   return Math.max(0,HINT_DAILY_MAX-(save.hintDay.used||0));}
 function useHintDaily(){if(hintLeft()<=0)return false;save.hintDay.used++;persist();return true;}
+
+/* ============ 多风格解锁定制 ============
+   设计令牌注册表: 一条注册 = 一套全局风格(CSS变量 + Canvas调色板 + 光轨色)。
+   新风格只往 THEMES 加一条, 解锁/画廊/全局应用自动生效, 旧版本不浪费。 */
+const THEMES=[
+ {id:"classic",name:"暗金经典",unlock:0,desc:"古朴克制，哑光暗金。最初的样子。",glow:0,
+  colors:["#D9A441","#4FA3C0","#C96F7B","#79B473","#8F83D6","#D0834F"],deep:["#7A5514","#245A6E","#74333E","#3E6339","#4E4486","#7E4522"],
+  accent:"#C9A227",accent2:"#E7C65A",accentRgb:"201,162,39",bg:["#141826","#0E0D12","#0B0A08"],
+  pool1:"rgba(95,168,196,.13)",pool2:"rgba(201,162,39,.11)",board:["#222231","#17161F","#12100E"],
+  border:"rgba(224,180,92,.5)",grid:"rgba(201,162,39,0.24)",star:"#E9E4D6",muted:"#A79E8A",tail:"#17151D",
+  css:{"--bg0":"#12141D","--bg1":"#0E0D12","--bg2":"#0B0A08","--pool1":"rgba(95,168,196,.16)","--pool2":"rgba(201,162,39,.14)","--ink":"#EDE6D6","--ink-dim":"rgba(237,230,214,.82)","--muted":"#A79E8A","--accent":"#C9A227","--accent2":"#E7C65A","--accent-rgb":"201,162,39","--on-accent":"#171106","--panel":"rgba(255,255,255,.045)","--panel2":"linear-gradient(180deg,#1C1B23,#14120E)","--line":"rgba(201,162,39,.34)","--logo-grad":"linear-gradient(180deg,#FFF6DE,#EDE6D6 55%,#C9B98A)"}},
+ {id:"neon",name:"霓虹酷炫",unlock:3,desc:"最初的酷炫版回来：霓虹光轨、发光拖尾。",glow:16,
+  colors:["#FFD166","#4CC9F0","#FF5D8F","#3DFFA8","#B388FF","#FF8A3D"],deep:["#8A5A00","#14607E","#8E1F47","#0E7A4C","#4B2E8F","#8F4410"],
+  accent:"#4CC9F0",accent2:"#FFD166",accentRgb:"76,201,240",bg:["#0A1230","#070B22","#04060F"],
+  pool1:"rgba(76,201,240,.20)",pool2:"rgba(255,93,143,.16)",board:["#16204A","#101736","#0A0F2A"],
+  border:"rgba(76,201,240,.55)",grid:"rgba(76,201,240,0.30)",star:"#CFE9FF",muted:"#8FA3C8",tail:"#0A0F2A",
+  css:{"--bg0":"#0A1230","--bg1":"#070B22","--bg2":"#04060F","--pool1":"rgba(76,201,240,.22)","--pool2":"rgba(255,93,143,.18)","--ink":"#EEF4FF","--ink-dim":"rgba(220,234,255,.85)","--muted":"#8FA3C8","--accent":"#4CC9F0","--accent2":"#FFD166","--accent-rgb":"76,201,240","--on-accent":"#04121E","--panel":"rgba(120,180,255,.07)","--panel2":"linear-gradient(180deg,#16204A,#0C1230)","--line":"rgba(76,201,240,.38)","--logo-grad":"linear-gradient(180deg,#FFFFFF,#BFE9FF 55%,#4CC9F0)"}},
+ {id:"ink",name:"宣纸水墨",unlock:8,desc:"宣纸底、墨色轨、朱砂点睛。安静高级。",glow:0,
+  colors:["#B03A2E","#2E5E6B","#8A6D3B","#4A6741","#5B4A68","#A65A2E"],deep:["#6E2119","#173A42","#57431F","#2C4028","#382B42","#6B3818"],
+  accent:"#B03A2E",accent2:"#C8553D",accentRgb:"176,58,46",bg:["#F7F1E3","#F1E9D8","#EAE0CB"],
+  pool1:"rgba(46,94,107,.10)",pool2:"rgba(176,58,46,.08)",board:["#FBF7EC","#F5EEDD","#EFE4CC"],
+  border:"rgba(90,74,52,.45)",grid:"rgba(90,74,52,0.28)",star:"#8A7A5C",muted:"#7A6F5C",tail:"#F5EEDD",
+  css:{"--bg0":"#F7F1E3","--bg1":"#F1E9D8","--bg2":"#EAE0CB","--pool1":"rgba(46,94,107,.10)","--pool2":"rgba(176,58,46,.08)","--ink":"#2B2620","--ink-dim":"rgba(43,38,32,.82)","--muted":"#7A6F5C","--accent":"#B03A2E","--accent2":"#C8553D","--accent-rgb":"176,58,46","--on-accent":"#FFF7EA","--panel":"rgba(90,74,52,.06)","--panel2":"linear-gradient(180deg,#FBF7EC,#F1E9D8)","--line":"rgba(90,74,52,.35)","--logo-grad":"linear-gradient(180deg,#3A332A,#2B2620 55%,#6E2119)"}},
+ {id:"aurora",name:"极光之夜",unlock:15,desc:"极光绿与深空蓝，轨身带一层柔光。",glow:9,
+  colors:["#FFE08A","#53E0C8","#FF8FB2","#7DFF9A","#9D8CFF","#FFB26B"],deep:["#8A6414","#177A68","#8E3A56","#2E7A3E","#4A3E8F","#8F5518"],
+  accent:"#53E0C8",accent2:"#A8FFD8",accentRgb:"83,224,200",bg:["#0B1E2E","#081826","#050F18"],
+  pool1:"rgba(83,224,200,.18)",pool2:"rgba(157,140,255,.15)",board:["#12293A","#0D1F30","#091724"],
+  border:"rgba(83,224,200,.45)",grid:"rgba(83,224,200,0.26)",star:"#D8FFF2",muted:"#84A8B8",tail:"#091724",
+  css:{"--bg0":"#0B1E2E","--bg1":"#081826","--bg2":"#050F18","--pool1":"rgba(83,224,200,.20)","--pool2":"rgba(157,140,255,.16)","--ink":"#E8FFF6","--ink-dim":"rgba(210,245,232,.85)","--muted":"#84A8B8","--accent":"#53E0C8","--accent2":"#A8FFD8","--accent-rgb":"83,224,200","--on-accent":"#04201A","--panel":"rgba(120,255,220,.06)","--panel2":"linear-gradient(180deg,#12293A,#0A1B2A)","--line":"rgba(83,224,200,.34)","--logo-grad":"linear-gradient(180deg,#FFFFFF,#C8FFE9 55%,#53E0C8)"}},
+ {id:"sakura",name:"樱夜",unlock:22,desc:"深夜樱粉，温柔但不甜腻。",glow:6,
+  colors:["#FFD9A0","#8FC1E9","#FF9EBB","#A8D8A8","#C3A6E8","#FFB08A"],deep:["#8A6414","#3E6B8F","#9E4A68","#4A7A4A","#654A8F","#9E5A33"],
+  accent:"#FF9EBB",accent2:"#FFC4D6",accentRgb:"255,158,187",bg:["#241623","#1A101C","#120A14"],
+  pool1:"rgba(255,158,187,.16)",pool2:"rgba(143,193,233,.12)",board:["#2E1E30","#241826","#1A111E"],
+  border:"rgba(255,158,187,.45)",grid:"rgba(255,158,187,0.26)",star:"#FFE4EE",muted:"#B89AB0",tail:"#1A111E",
+  css:{"--bg0":"#241623","--bg1":"#1A101C","--bg2":"#120A14","--pool1":"rgba(255,158,187,.18)","--pool2":"rgba(143,193,233,.13)","--ink":"#FFF0F4","--ink-dim":"rgba(255,226,236,.85)","--muted":"#B89AB0","--accent":"#FF9EBB","--accent2":"#FFC4D6","--accent-rgb":"255,158,187","--on-accent":"#2A0E1A","--panel":"rgba(255,180,205,.06)","--panel2":"linear-gradient(180deg,#2E1E30,#1E1422)","--line":"rgba(255,158,187,.34)","--logo-grad":"linear-gradient(180deg,#FFFFFF,#FFE0EB 55%,#FF9EBB)"}},
+ {id:"royal",name:"紫金星王",unlock:30,desc:"点亮三十座星座的王冠：紫金、星芒、微光。",glow:8,
+  colors:["#F2C14E","#6EC1E4","#E86A92","#8BD17C","#A78BFA","#F2994A"],deep:["#8A6410","#2E6B8A","#8E3355","#447A38","#553A9E","#96551A"],
+  accent:"#F2C14E",accent2:"#FFE29A",accentRgb:"242,193,78",bg:["#1D1430","#150E24","#0D0818"],
+  pool1:"rgba(167,139,250,.18)",pool2:"rgba(242,193,78,.14)",board:["#281B42","#1E1434","#150E26"],
+  border:"rgba(242,193,78,.55)",grid:"rgba(242,193,78,0.28)",star:"#FFF3D6",muted:"#A99BC4",tail:"#150E26",
+  css:{"--bg0":"#1D1430","--bg1":"#150E24","--bg2":"#0D0818","--pool1":"rgba(167,139,250,.20)","--pool2":"rgba(242,193,78,.15)","--ink":"#F6EFFF","--ink-dim":"rgba(232,220,255,.85)","--muted":"#A99BC4","--accent":"#F2C14E","--accent2":"#FFE29A","--accent-rgb":"242,193,78","--on-accent":"#241A02","--panel":"rgba(190,160,255,.07)","--panel2":"linear-gradient(180deg,#281B42,#180F2C)","--line":"rgba(242,193,78,.36)","--logo-grad":"linear-gradient(180deg,#FFF8E1,#FFE29A 55%,#F2C14E)"}}
+];
+let THEME=THEMES[0];
+function maxCompleted(){return save.completed&&save.completed.length?Math.max(...save.completed):0;}
+function themeUnlocked(t){return maxCompleted()>=t.unlock;}
+function applyTheme(id,saveIt){
+  let t=THEMES.find(x=>x.id===id)||THEMES[0];
+  if(!themeUnlocked(t))t=THEMES[0];
+  THEME=t;COLORS=t.colors;COLORS_DEEP=t.deep;
+  document.body.dataset.theme=t.id;
+  Object.keys(t.css).forEach(k=>document.documentElement.style.setProperty(k,t.css[k]));
+  if(saveIt){save.theme=t.id;persist();}
+  const b=$("btnTheme");if(b)b.textContent="风格馆";
+  if(typeof drawHomeArt==="function"&&$("homeArt"))drawHomeArt();
+  return t;
+}
+function refreshThemes(){
+  const mc=maxCompleted(),g=$("themeGrid");if(!g)return;g.innerHTML="";
+  const next=THEMES.find(t=>!themeUnlocked(t));
+  $("themeProg").textContent="已通关至第 "+mc+" 关 · 已解锁 "+THEMES.filter(themeUnlocked).length+" / "+THEMES.length+" 套风格"
+    +(next?" · 下一套「"+next.name+"」通关第 "+next.unlock+" 关解锁":" · 全部风格已集齐");
+  THEMES.forEach(t=>{
+    const un=themeUnlocked(t),on=THEME.id===t.id;
+    const card=document.createElement("button");
+    card.className="themeCard"+(on?" on":"")+(un?"":" lock");
+    card.innerHTML='<div class="themePrev" style="background:linear-gradient(135deg,'+t.bg[0]+','+t.bg[2]+')">'
+      +'<i style="background:linear-gradient(90deg,'+t.colors.join(",")+');box-shadow:0 0 '+(t.glow||0)+'px '+t.accent+'"></i>'
+      +'<b style="color:'+t.accent2+'">✦</b></div>'
+      +'<div class="tn">'+t.name+'</div><div class="td">'+t.desc+'</div>'
+      +'<div class="themeDots">'+t.colors.map(c=>'<span style="background:'+c+'"></span>').join("")+'</div>'
+      +'<div class="tm">'+(on?"使用中 ✓":un?"点选换上":"🔒 通关第 "+t.unlock+" 关解锁")+'</div>';
+    card.onclick=()=>{
+      if(!un){AudioSys.play("wrong");$("themeProg").textContent="「"+t.name+"」还差 "+(t.unlock-mc)+" 关：通关第 "+t.unlock+" 关就解锁。";return;}
+      applyTheme(t.id,true);AudioSys.play("ach");refreshThemes();};
+    g.appendChild(card);});
+}
+
 /* 排行榜：当前为本地榜（单文件无后端，做不到真全网排行，不造假数据）。
    预留在线接口：后端就绪后 submit 改为 POST /api/scores，
    数据格式 {name,score,rounds,time,combo,date,seedVersion}，list 改为 GET /api/scores?mode=endless&limit=10。 */
@@ -989,11 +1136,13 @@ function showScreen(name){
   $("scrHow").classList.toggle("hidden",name!=="how");
   $("scrRank").classList.toggle("hidden",name!=="rank");
   $("scrWall").classList.toggle("hidden",name!=="wall");
+  $("scrTheme").classList.toggle("hidden",name!=="theme");
   if(name==="home")refreshHome();
   if(name==="levels")refreshLevels();
   if(name==="album")refreshAlbum();
   if(name==="rank")refreshRank();
   if(name==="wall")refreshWall();
+  if(name==="theme")refreshThemes();
 }
 function refreshHome(){
   const cap=mainCap(),lit=Math.min(save.completed.filter(x=>x<=30).length,30);
@@ -1091,10 +1240,10 @@ function drawConstellation(ctx,cx,cy,w,h,litRatio,bright){
   const edgeProg=Math.max(0,Math.min(1,litRatio))*cx.edges.length;
   cx.edges.forEach((e,i)=>{
     const a=pts[e[0]],b=pts[e[1]];
-    ctx.strokeStyle="rgba(167,158,138,0.3)";ctx.lineWidth=bright?2.4:1.6;
+    ctx.strokeStyle=THEME.muted;ctx.lineWidth=bright?2.4:1.6;
     ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
     const f=Math.max(0,Math.min(1,edgeProg-i));
-    if(f>0){ctx.strokeStyle="rgba(201,162,39,"+(bright?0.9:0.75)+")";
+    if(f>0){ctx.strokeStyle="rgba("+THEME.accentRgb+","+(bright?0.9:0.75)+")";
       
       ctx.beginPath();ctx.moveTo(a[0],a[1]);
       ctx.lineTo(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f);ctx.stroke();ctx.shadowBlur=0;}
@@ -1104,7 +1253,7 @@ function drawConstellation(ctx,cx,cy,w,h,litRatio,bright){
     const local=Math.max(0,Math.min(1,starProg-i));
     const on=local>0;
     const pop=local<1?0.5+0.9*Math.sin(local*Math.PI):1;
-    ctx.fillStyle=on?"#E7C65A":"#6B6455";
+    ctx.fillStyle=on?THEME.accent2:THEME.muted;
     
     star4(ctx,p[0],p[1],(on?(bright?7:5):3.4)*pop);ctx.fill();
   });
@@ -1122,7 +1271,7 @@ function refreshAlbum(){
     const done=save.completed.includes(i+1);
     const card=document.createElement("div");card.className="card"+(done?"":" locked");
     const cv=document.createElement("canvas");cv.width=220;cv.height=190;
-    const c=cv.getContext("2d");c.fillStyle="#0B0A08";c.fillRect(0,0,220,190);
+    const c=cv.getContext("2d");c.fillStyle=THEME.bg[2];c.fillRect(0,0,220,190);
     drawConstellation(c,cx,{x:18,y:14},184,162,done?1:0,false);
     const nm=document.createElement("div");nm.className="nm";nm.textContent=done?cx.name:"？？？";
     const st=document.createElement("div");st.className="st";
@@ -1267,19 +1416,19 @@ function drawTrack(ctx,t,now,anim){
   const hinting=!anim&&((G.hintId===t.id&&now<G.hintUntil)||(G.level===1&&G.removed===0&&isFree(t)&&t.id===firstFreeId()));
   if(hinting){
     const pulse=0.5+0.5*Math.sin(now/420);
-    strokePath(ctx,pts,view.cell*0.46,"rgba(201,162,39,"+(0.18+0.22*pulse)+")",1);
+    strokePath(ctx,pts,view.cell*0.46,"rgba("+THEME.accentRgb+","+(0.18+0.22*pulse)+")",1);
   }
   if(!anim&&G.freedFlash[t.id]&&now<G.freedFlash[t.id]){ /* 刚被解封: 金闪一下, 路让开了看得见 */
     const f=(G.freedFlash[t.id]-now)/700;
-    strokePath(ctx,pts,view.cell*0.46,"rgba(201,162,39,"+(0.35*f)+")",1);
+    strokePath(ctx,pts,view.cell*0.46,"rgba("+THEME.accentRgb+","+(0.35*f)+")",1);
   }
   if(!anim&&G.lastColor>=0&&t.color===G.lastColor&&isFree(t)){ /* 连锁机会：同色可抽微微发光，规划有回报 */
     const pulse=0.5+0.5*Math.sin(now/380);
-    strokePath(ctx,pts,view.cell*0.46,"rgba(201,162,39,"+(0.14+0.16*pulse)+")",1);
+    strokePath(ctx,pts,view.cell*0.46,"rgba("+THEME.accentRgb+","+(0.14+0.16*pulse)+")",1);
   }
   if(!anim&&G.alive.size===1&&G.alive.has(t.id)){ /* 最后一根：呼吸高亮 */
     const pulse=0.5+0.5*Math.sin(now/360);
-    strokePath(ctx,pts,view.cell*0.46,"rgba(201,162,39,"+(0.2+0.2*pulse)+")",1);
+    strokePath(ctx,pts,view.cell*0.46,"rgba("+THEME.accentRgb+","+(0.2+0.2*pulse)+")",1);
   }
   if(!anim&&G.blockerId===t.id&&now<G.blockerUntil){ /* 挡路的那根持续闪白指出 */
     const pulse=0.5+0.5*Math.sin(now/90);
@@ -1296,11 +1445,13 @@ function drawTrack(ctx,t,now,anim){
   const freeNow=!anim&&isFree(t);
   const dim=(!anim&&!freeNow)?0.78:1; /* 被挡稍压暗、可抽明亮: 层次即玩法信息, 但不把被挡的压成灰 */
   if(freeNow){const pulse=0.5+0.5*Math.sin(now/900+t.id); /* 可抽的有一圈极淡金呼吸, 一眼找到路 */
-    strokePath(ctx,pts,view.cell*0.44,"rgba(201,162,39,"+(0.05+0.05*pulse)+")",1);}
+    strokePath(ctx,pts,view.cell*0.44,"rgba("+THEME.accentRgb+","+(0.05+0.05*pulse)+")",1);}
   ctx.save();ctx.translate(0,view.cell*0.055);
   strokePath(ctx,pts,view.cell*0.355,"rgba(0,0,0,0.45)",alpha);ctx.restore();
   strokePath(ctx,pts,view.cell*0.365,COLORS_DEEP[t.color],alpha*dim);
-  ctx.globalAlpha=alpha*dim;ctx.strokeStyle=col;ctx.lineWidth=view.cell*0.275*widthScale;ctx.lineCap="round";ctx.lineJoin="round";pathOf(ctx,pts);ctx.stroke();
+  ctx.globalAlpha=alpha*dim;ctx.strokeStyle=col;ctx.lineWidth=view.cell*0.275*widthScale;ctx.lineCap="round";ctx.lineJoin="round";
+  if(THEME.glow){ctx.shadowColor=col;ctx.shadowBlur=THEME.glow;} /* 霓虹/极光风格的发光, 经典/水墨为0不光污染 */
+  pathOf(ctx,pts);ctx.stroke();ctx.shadowBlur=0;
   /* 左上侧高光(偏移描边)给圆润体积, 中心只留一线暖芯: 有质感, 不是塑料管白芯 */
   ctx.save();ctx.translate(-view.cell*0.035,-view.cell*0.05);
   ctx.strokeStyle="rgba(255,252,240,0.22)";ctx.lineWidth=view.cell*0.06*widthScale;pathOf(ctx,pts);ctx.stroke();ctx.restore();
@@ -1313,17 +1464,17 @@ function drawTrack(ctx,t,now,anim){
   if(anim){
     arrowHead(ctx,headPt,leadDir,col);
     const tail=pts[0];
-    ctx.fillStyle="#17151D";ctx.strokeStyle=col;ctx.lineWidth=3;
+    ctx.fillStyle=THEME.tail;ctx.strokeStyle=col;ctx.lineWidth=3;
     ctx.beginPath();ctx.arc(tail[0],tail[1],view.cell*0.13,0,6.29);ctx.fill();ctx.stroke();
   }else{
     arrowHead(ctx,pts[pts.length-1],headDir(t),col);
     if(t.bi)arrowHead(ctx,pts[0],tailDir(t),col);
-    else{ctx.fillStyle="#17151D";ctx.strokeStyle=col;ctx.lineWidth=3;
+    else{ctx.fillStyle=THEME.tail;ctx.strokeStyle=col;ctx.lineWidth=3;
       ctx.beginPath();ctx.arc(pts[0][0],pts[0][1],view.cell*0.13,0,6.29);ctx.fill();ctx.stroke();}
   }
   if(t.hub&&!anim){const mp=pts[Math.floor(pts.length/2)];
     const hs=1+0.14*Math.sin(now/280);
-    ctx.fillStyle="#C9A227";
+    ctx.fillStyle=THEME.accent;
     star4(ctx,mp[0],mp[1],view.cell*0.3*hs);ctx.fill();
     ctx.fillStyle="#3a2600";ctx.shadowBlur=0;
     ctx.beginPath();ctx.arc(mp[0],mp[1],view.cell*0.07,0,6.29);ctx.fill();}
@@ -1371,27 +1522,27 @@ function render(now){
   if(G.screenShake){const p=(now-G.screenShake.t0)/320;
     if(p<1)ctx.translate(Math.sin(p*Math.PI*6)*(1-p)*(G.screenShake.mag||5),Math.cos(p*Math.PI*5)*(1-p)*(G.screenShake.mag||5)*0.6);
     else G.screenShake=null;}
-  {const bg=ctx.createLinearGradient(0,0,0,view.h);bg.addColorStop(0,"#141826");bg.addColorStop(.45,"#0E0D12");bg.addColorStop(1,"#0B0A08");ctx.fillStyle=bg;ctx.fillRect(0,0,view.w,view.h);
-   let pool=ctx.createRadialGradient(view.w*.82,view.h*.08,10,view.w*.82,view.h*.08,view.w*.75);pool.addColorStop(0,"rgba(95,168,196,.13)");pool.addColorStop(1,"rgba(95,168,196,0)");ctx.fillStyle=pool;ctx.fillRect(0,0,view.w,view.h);
-   pool=ctx.createRadialGradient(view.w*.12,view.h*.92,10,view.w*.12,view.h*.92,view.w*.8);pool.addColorStop(0,"rgba(201,162,39,.11)");pool.addColorStop(1,"rgba(201,162,39,0)");ctx.fillStyle=pool;ctx.fillRect(0,0,view.w,view.h);}
+  {const bg=ctx.createLinearGradient(0,0,0,view.h);bg.addColorStop(0,THEME.bg[0]);bg.addColorStop(.45,THEME.bg[1]);bg.addColorStop(1,THEME.bg[2]);ctx.fillStyle=bg;ctx.fillRect(0,0,view.w,view.h);
+   let pool=ctx.createRadialGradient(view.w*.82,view.h*.08,10,view.w*.82,view.h*.08,view.w*.75);pool.addColorStop(0,THEME.pool1);pool.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=pool;ctx.fillRect(0,0,view.w,view.h);
+   pool=ctx.createRadialGradient(view.w*.12,view.h*.92,10,view.w*.12,view.h*.92,view.w*.8);pool.addColorStop(0,THEME.pool2);pool.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=pool;ctx.fillRect(0,0,view.w,view.h);}
   bgStars.forEach(s=>{ctx.globalAlpha=(s.s>1.2?0.5:0.22)+0.14*Math.sin(now/1400+s.p);
-    ctx.fillStyle="#E9E4D6";ctx.beginPath();ctx.arc(s.x*view.w,s.y*view.h,s.s*0.7,0,6.29);ctx.fill();});
+    ctx.fillStyle=THEME.star;ctx.beginPath();ctx.arc(s.x*view.w,s.y*view.h,s.s*0.7,0,6.29);ctx.fill();});
   ctx.globalAlpha=1;
   if(!G.cfg)return;
   /* 棋盘面板 */
   ctx.save();
   const px=view.ox-10,py=view.oy-10,pw=view.cell*G.cfg.cols+20,ph=view.cell*G.cfg.rows+20;
   ctx.save();ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=28;ctx.shadowOffsetY=10;
-  const bgd=ctx.createLinearGradient(px,py,px+pw,py+ph);bgd.addColorStop(0,"#222231");bgd.addColorStop(.5,"#17161F");bgd.addColorStop(1,"#12100E");
+  const bgd=ctx.createLinearGradient(px,py,px+pw,py+ph);bgd.addColorStop(0,THEME.board[0]);bgd.addColorStop(.5,THEME.board[1]);bgd.addColorStop(1,THEME.board[2]);
   ctx.fillStyle=bgd;ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(px,py,pw,ph,20);else ctx.rect(px,py,pw,ph);
   ctx.fill();ctx.restore();
-  ctx.strokeStyle="rgba(224,180,92,.5)";ctx.lineWidth=1.2;ctx.beginPath();
+  ctx.strokeStyle=THEME.border;ctx.lineWidth=1.2;ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(px,py,pw,ph,20);else ctx.rect(px,py,pw,ph);ctx.stroke();
-  ctx.strokeStyle="rgba(224,180,92,.16)";ctx.beginPath();
+  ctx.strokeStyle="rgba("+THEME.accentRgb+",.18)";ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(px+5,py+5,pw-10,ph-10,16);else ctx.rect(px+5,py+5,pw-10,ph-10);ctx.stroke();
   /* 四角金饰 */
-  ctx.strokeStyle="rgba(231,198,90,.85)";ctx.lineWidth=2;ctx.lineCap="round";
+  ctx.strokeStyle=THEME.accent2;ctx.lineWidth=2;ctx.lineCap="round";
   [[px+2,py+16,px+2,py+2,px+16,py+2],[px+pw-16,py+2,px+pw-2,py+2,px+pw-2,py+16],[px+pw-2,py+ph-16,px+pw-2,py+ph-2,px+pw-16,py+ph-2],[px+16,py+ph-2,px+2,py+ph-2,px+2,py+ph-16]].forEach(c=>{ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(c[2],c[3]);ctx.lineTo(c[4],c[5]);ctx.stroke();});
   ctx.restore();
   /* 面板斜向柔光 + 内星尘: 有纵深和空气, 不靠霓虹 */
@@ -1401,7 +1552,7 @@ function render(now){
   sheen.addColorStop(0,"rgba(255,248,225,0.07)");sheen.addColorStop(.38,"rgba(255,248,225,0)");sheen.addColorStop(1,"rgba(79,163,192,0.05)");
   ctx.fillStyle=sheen;ctx.fillRect(px,py,pw,ph);
   for(let i=0;i<46;i++){const fx2=((i*73.7)%97)/97,fy2=((i*41.3)%89)/89;
-    ctx.globalAlpha=0.10+0.16*((i*29)%10)/10;ctx.fillStyle=i%5?"#E9E4D6":"#E7C65A";
+    ctx.globalAlpha=0.10+0.16*((i*29)%10)/10;ctx.fillStyle=i%5?THEME.star:THEME.accent2;
     ctx.beginPath();ctx.arc(px+8+fx2*(pw-16),py+8+fy2*(ph-16),i%7?0.9:1.5,0,6.29);ctx.fill();}
   ctx.globalAlpha=1;ctx.restore();
   /* 棋盘内星座水印：目标星座 faint 铺底，抽得越多越亮 */
@@ -1410,7 +1561,7 @@ function render(now){
     {x:px+pw*0.14,y:py+ph*0.1},pw*0.72,ph*0.8,G.tracks.length?G.removed/G.tracks.length:0,false);
   ctx.restore();
   /* 星图网格点 */
-  ctx.fillStyle="rgba(201,162,39,0.24)";
+  ctx.fillStyle=THEME.grid;
   for(let x=0;x<G.cfg.cols;x++)for(let y=0;y<G.cfg.rows;y++){
     const p=cellXY([x,y]);ctx.beginPath();ctx.arc(p[0],p[1],1.6,0,6.29);ctx.fill();}
   /* 顶部星座进度（棋盘上方小图） */
@@ -1419,12 +1570,12 @@ function render(now){
     lit=G.litFrom+(G.litTo-G.litFrom)*(1-Math.pow(1-lp,3));}
   drawConstellation(ctx,CONSTELLATIONS[G.constIdx],
     {x:view.w*0.4-34,y:4},68,44,lit,false);
-  ctx.fillStyle="#A79E8A";ctx.font="12px sans-serif";ctx.textAlign="center";
+  ctx.fillStyle=THEME.muted;ctx.font="12px sans-serif";ctx.textAlign="center";
   ctx.fillText("已抽 "+G.removed+" / "+G.tracks.length,view.w*0.4+86,30);
   {const bw3=Math.min(190,pw*0.55),bx=view.w*0.4-bw3/2,by2=50; /* 抽出进度条 */
    ctx.save();ctx.fillStyle="rgba(255,255,255,.08)";
    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by2,bw3,6,3);else ctx.rect(bx,by2,bw3,6);ctx.fill();
-   if(lit>0){ctx.fillStyle="#C9A227";
+   if(lit>0){ctx.fillStyle=THEME.accent;
      ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by2,Math.max(6,bw3*lit),6,3);else ctx.rect(bx,by2,bw3*lit,6);ctx.fill();}
    ctx.restore();}
   /* 光轨：被挡的先画，自由的后画 */
@@ -1445,13 +1596,13 @@ function render(now){
       a.exitFx=true;AudioSys.play("exit",{combo:a.combo||1});
       for(let i=0;i<10;i++){const sp=1.8+Math.random()*3.8,ang=Math.atan2(dir[1],dir[0])+(Math.random()-0.5)*1.15;
         G.particles.push({x:tp[0],y:tp[1],vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,
-          life:0.9,col:i%3?"#E7C65A":COLORS[t.color],r:1.6+Math.random()*2.4});}}
+          life:0.9,col:i%3?THEME.accent2:COLORS[t.color],r:1.6+Math.random()*2.4});}}
     if(Math.random()<0.3*(G.frameDt||16.7)/16.7){
       G.particles.push({x:hp[0],y:hp[1],vx:dir[0]*(0.8+Math.random())+(Math.random()-0.5)*1.2,
         vy:dir[1]*(0.8+Math.random())+(Math.random()-0.5)*1.2,
         life:0.8,col:COLORS[t.color],r:1.6+Math.random()*2.2});
       G.particles.push({x:tp[0],y:tp[1],vx:(Math.random()-0.5)*1.1,vy:(Math.random()-0.5)*1.1,
-        life:0.7,col:"#E7C65A",r:1.4+Math.random()*1.8});}});
+        life:0.7,col:THEME.accent2,r:1.4+Math.random()*1.8});}});
   /* 粒子（fx 层，出界星屑不被棋盘裁剪） */
   if(G.particles.length>120)G.particles.splice(0,G.particles.length-120);
   G.particles=G.particles.filter(p=>p.life>0);
@@ -1552,7 +1703,7 @@ function tryPull(t,end){
     if(navigator.vibrate)navigator.vibrate([20,40,20,40,30]);
     for(let i=0;i<26;i++)G.particles.push({x:view.w/2+(Math.random()-0.5)*view.w*0.8,
       y:90+Math.random()*70,vx:(Math.random()-0.5)*2,vy:0.4+Math.random()*1.4,
-      life:1,col:"#E7C65A",r:1.6+Math.random()*2.2});}
+      life:1,col:THEME.accent2,r:1.6+Math.random()*2.2});}
   if(G.solution&&G.solution[G.removed-1]===t.id){G.perfectStreak=(G.perfectStreak||0)+1;
     if(G.perfectStreak===3&&!G.perfectDone){G.perfectDone=true;G.score+=150;
       showCombo("天衣无缝 · 顺序全对 +150");AudioSys.play("ach");}}
@@ -1576,7 +1727,7 @@ function tryPull(t,end){
     G.freedFlash[o.id]=performance.now()+700;
     const hp2=cellXY(o.cells[o.cells.length-1]);
     for(let i=0;i<2;i++)G.particles.push({x:hp2[0],y:hp2[1],vx:(Math.random()-0.5)*2,
-      vy:-0.6-Math.random()*1.2,life:0.85,col:"#E7C65A",r:1.5+Math.random()*1.8});}});
+      vy:-0.6-Math.random()*1.2,life:0.85,col:THEME.accent2,r:1.5+Math.random()*1.8});}});
   spawnParticles(t,end);
   const geom=trackGeom(t,end);
   const exitShift=exitShiftFor(geom);
@@ -1688,7 +1839,9 @@ function winLevel(){
       G.dailyRank=Leaderboard.submit(entry,"daily");G.dailyEntry=entry;
       unlockAch("daily");if(save.dailyStreak>=3)unlockAch("streak3");}
     save.dailySet=ds;
-  }else if(G.mode==="level"){if(!save.completed.includes(G.level))save.completed.push(G.level);
+  }else if(G.mode==="level"){const prevMax=maxCompleted();
+  if(!save.completed.includes(G.level))save.completed.push(G.level);
+  G.newThemes=THEMES.filter(t=>t.unlock>prevMax&&t.unlock<=maxCompleted());
   save.unlocked=Math.max(save.unlocked,Math.min(mainCap(),G.level+1));
   save.best[G.level]=Math.max(save.best[G.level]||0,G.score);
   save.stars[G.level]=Math.max(save.stars[G.level]||0,stars);
@@ -1709,9 +1862,9 @@ function winLevel(){
   const cx=CONSTELLATIONS[G.constIdx];
   $("winTitle").textContent=G.mode==="daily"?(G.dailyStage>=15?"今日15关全点亮！":"每日第 "+G.dailyStage+" 关点亮！"):cx.name+" 点亮！";
   const wc=$("winCanvas").getContext("2d");
-  wc.fillStyle="#0B0A08";wc.fillRect(0,0,440,340);
+  wc.fillStyle=THEME.bg[2];wc.fillRect(0,0,440,340);
   const r=mulberry32(G.level*7);
-  wc.fillStyle="#cfe0ff";for(let i=0;i<70;i++){wc.globalAlpha=0.3+r()*0.6;
+  wc.fillStyle=THEME.star;for(let i=0;i<70;i++){wc.globalAlpha=0.3+r()*0.6;
     wc.beginPath();wc.arc(r()*440,r()*340,r()*1.8+0.4,0,6.29);wc.fill();}
   wc.globalAlpha=1;
   drawConstellation(wc,cx,{x:50,y:30},340,280,1,true);
@@ -1725,7 +1878,9 @@ function winLevel(){
       :"<br>每日进度 "+G.dailyStage+" / 15 · 累计 "+G.score+" 分"):"");
   $("winRecord").classList.toggle("hidden",!G.newRecord);
   const newAch=pendingAch.map(id=>ACHIEVEMENTS.find(a=>a.id===id)).filter(Boolean);
-  $("winAch").innerHTML=newAch.length?newAch.map(a=>"成就解锁 · "+a.name).join("<br>"):"";
+  const themeLines=(G.newThemes||[]).map(t=>"✦ 新风格解锁 · "+t.name+"（主页风格馆里换上）");
+  $("winAch").innerHTML=newAch.map(a=>"成就解锁 · "+a.name).concat(themeLines).join("<br>");
+  G.newThemes=[];
   if(newAch.length)AudioSys.play("ach");
   $("btnNext").textContent=G.mode==="daily"?(G.dailyStage>=15?"完成 · 看排行榜":"下一关 · 每日 "+(G.dailyStage+1)+" / 15"):
     G.mode==="endless"?"下一轮 · 更难":
@@ -1976,11 +2131,11 @@ function drawHomeArt(){
     for(let i=1;i<pts.length-1;i++)ctx.arcTo(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],R);
     ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);};
   ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=23;ctx.save();ctx.translate(0,7);curve();ctx.stroke();ctx.restore();
-  ctx.strokeStyle="#C9A227";ctx.lineWidth=20;curve();ctx.stroke();
+  ctx.strokeStyle=THEME.accent;ctx.lineWidth=20;if(THEME.glow){ctx.shadowColor=THEME.accent;ctx.shadowBlur=THEME.glow;}curve();ctx.stroke();ctx.shadowBlur=0;
   ctx.strokeStyle="rgba(245,231,196,.5)";ctx.lineWidth=3;ctx.save();ctx.translate(-4,-5);curve();ctx.stroke();ctx.restore();
-  ctx.fillStyle="#EDE6D6";ctx.beginPath();ctx.arc(104,356,10,0,7);ctx.fill();
-  ctx.fillStyle="#C9A227";ctx.beginPath();ctx.moveTo(488,176);ctx.lineTo(526,196);ctx.lineTo(488,216);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#E7C65A";star4(ctx,514,92,15);ctx.fill();
+  ctx.fillStyle=THEME.star;ctx.beginPath();ctx.arc(104,356,10,0,7);ctx.fill();
+  ctx.fillStyle=THEME.accent;ctx.beginPath();ctx.moveTo(488,176);ctx.lineTo(526,196);ctx.lineTo(488,216);ctx.closePath();ctx.fill();
+  ctx.fillStyle=THEME.accent2;star4(ctx,514,92,15);ctx.fill();
 }
 
 /* ============ 地区选择 ============ */
@@ -2010,7 +2165,7 @@ const DEV_WALL=[
  {t:"点进去光污染太严重，能不能优美一点，玩得爽不是看光。",s:"ok",r:"已采纳：石墨黑平底、哑光光轨、零外发光，爽感留给手感和连锁。"},
  {t:"留一个接收反馈意见的墙，采纳了就在墙上回音。",s:"ok",r:"已采纳：就是你正在看的这面墙。留言、点赞、状态回音都在这里。"},
  {t:"排行榜要能看到好友排名、自动同步。",s:"doing",r:"正在努力：小站内已自动云存档同步自己的成绩；真好友自动排名需要迁到抖音小游戏，资质材料已备齐，推进中。"},
- {t:"希望有令人惊喜、能一直玩下去的东西。",s:"doing",r:"正在努力：本版先上星流时刻、天衣无缝、绝境逢生三个惊喜；更多想法欢迎贴墙上。"}];
+ {t:"希望有令人惊喜、能一直玩下去的东西。",s:"ok",r:"已采纳：星流时刻/天衣无缝/绝境逢生，加上风格馆——霓虹、宣纸水墨、极光、樱夜、紫金星王，通关解锁全局换装，旧版本都不浪费。"}];
 function escW(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function refreshWall(){
   const row=$("styleRow");row.innerHTML="";
@@ -2037,6 +2192,7 @@ function refreshWall(){
 }
 function syncStyleBtn(){$("btnStyle").textContent="音效："+AudioSys.style().name;}
 $("btnWall").onclick=()=>{AudioSys.play("click");showScreen("wall");};
+$("btnTheme").onclick=()=>{AudioSys.play("click");showScreen("theme");};
 $("btnStyle").onclick=()=>{AudioSys.play("click");showScreen("wall");};
 $("btnWallPost").onclick=()=>{
   const v=$("wallInput").value.trim();
@@ -2055,6 +2211,7 @@ $("btnWallCopy").onclick=async()=>{
   catch(e){$("wallMsg").textContent="复制失败，长按输入框手动复制吧。";}
   AudioSys.play("click");};
 syncStyleBtn();
+applyTheme(save.theme||"classic",false);
 syncSoundBtns();drawHomeArt();resize();showScreen("home");
 if(!save.region&&!save.regionAsked)setTimeout(()=>{if(G.screen==="home")openRegion();},600);
 requestAnimationFrame(render);
