@@ -1005,80 +1005,82 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
       this.ctx=new AC();
       /* 专业总线: 压缩器防刺耳峰值 + 生成式混响(指数衰减噪声脉冲)给空间感, 干声不再干瘪 */
       this.comp=this.ctx.createDynamicsCompressor();
-      this.comp.threshold.value=-18;this.comp.knee.value=24;this.comp.ratio.value=6;
-      this.comp.attack.value=0.004;this.comp.release.value=0.24;
-      this.master=this.ctx.createGain();this.master.gain.value=save.sound?0.72:0;
+      this.comp.threshold.value=-20;this.comp.knee.value=30;this.comp.ratio.value=3;
+      this.comp.attack.value=0.01;this.comp.release.value=0.3;
+      this.master=this.ctx.createGain();this.master.gain.value=save.sound?0.55:0; /* 舒适音量: 频繁音效宁轻勿响, 防听觉疲劳 */
       this.master.connect(this.comp);this.comp.connect(this.ctx.destination);
-      const irLen=Math.floor(this.ctx.sampleRate*1.9),ir=this.ctx.createBuffer(2,irLen,this.ctx.sampleRate);
-      for(let c=0;c<2;c++){const d=ir.getChannelData(c);
-        for(let i=0;i<irLen;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/irLen,2.6);}
+      const irLen=Math.floor(this.ctx.sampleRate*1.4),ir=this.ctx.createBuffer(2,irLen,this.ctx.sampleRate);
+      for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;
+        for(let i=0;i<irLen;i++){lp+=0.16*((Math.random()*2-1)-lp);d[i]=lp*2.4*Math.pow(1-i/irLen,2.8);}} /* 混响脉冲先低通: 暖空间, 不带嘶声 */
       this.verb=this.ctx.createConvolver();this.verb.buffer=ir;
-      this.verbGain=this.ctx.createGain();this.verbGain.gain.value=0.32;
+      this.verbGain=this.ctx.createGain();this.verbGain.gain.value=0.18;
       this.verb.connect(this.verbGain);this.verbGain.connect(this.master);
       return true;}catch(e){return false;} },
   resume(){if(this.ensure()&&this.ctx.state==="suspended")this.ctx.resume();},
   tone(freq,dur,type,vol,slideTo,delay,fc){ if(!save.sound)return; if(!this.ensure())return;
-    /* 重做: 泛音列自然衰减的拨弦/钢琴式合成, 不再裸振荡器长鸣。
-       wave 只决定亮度(泛音多少)与衰减长短; slide 钳制在小三度内, 杜绝警笛式滑音。 */
+    /* 舒适音域(学人耳): 人耳最敏感 2-5kHz(耳道共振), 基频留在 220-880Hz 暖区,
+       泛音陡衰减且只到 3 次, 低通随基频走(≤2.8kHz)不往敏感区堆能量;
+       12ms 软起音无咔哒, 衰减收短防连点叠糊。wave 只决定亮度。 */
+    freq=Math.max(110,Math.min(880,freq)); /* 基频硬钳舒适区, 任何调用都不刺耳 */
     const t0=this.ctx.currentTime+(delay||0);
-    const bright=type==="sawtooth"?0.55:type==="square"?0.4:type==="triangle"?0.3:0.22;
-    const dec=Math.max(0.35,Math.min(2.2,(dur||0.5)*1.9));
-    const ratio=slideTo?Math.max(0.8,Math.min(1.26,slideTo/freq)):1;
+    const bright=type==="sawtooth"?0.34:type==="square"?0.28:type==="triangle"?0.22:0.17;
+    const dec=Math.max(0.3,Math.min(1.4,(dur||0.5)*1.4));
+    const ratio=slideTo?Math.max(0.84,Math.min(1.19,slideTo/freq)):1;
     const out=this.ctx.createGain();out.gain.value=1;
     const f=this.ctx.createBiquadFilter();f.type="lowpass";
-    f.frequency.value=Math.min(fc||5200,5200);f.Q.value=0.4;
+    f.frequency.value=Math.min(fc||3200,3200,Math.max(1300,freq*3.6));f.Q.value=0.3;
     out.connect(f);f.connect(this.master);f.connect(this.verb);
-    [[1,1],[2,bright],[3,bright*0.42],[4,bright*0.16]].forEach(([m,a])=>{
+    [[1,1],[2,bright],[3,bright*0.32]].forEach(([m,a])=>{
       const o=this.ctx.createOscillator(),g=this.ctx.createGain();
       o.type="sine";o.frequency.setValueAtTime(freq*m,t0);
-      if(ratio!==1)o.frequency.exponentialRampToValueAtTime(freq*m*ratio,t0+Math.min(0.32,dec*0.4));
-      const peak=(vol||0.14)*a;
+      if(ratio!==1)o.frequency.exponentialRampToValueAtTime(freq*m*ratio,t0+Math.min(0.3,dec*0.4));
+      const peak=(vol||0.1)*a;
       g.gain.setValueAtTime(0,t0);
-      g.gain.linearRampToValueAtTime(peak,t0+0.006);
+      g.gain.linearRampToValueAtTime(peak,t0+0.012);
       g.gain.exponentialRampToValueAtTime(Math.max(0.0001,peak*0.32),t0+dec*0.28/m);
       g.gain.exponentialRampToValueAtTime(0.0001,t0+dec/m);
       o.connect(g);g.connect(out);o.start(t0);o.stop(t0+dec/m+0.05);}); },
   whoosh(dur,vol){ if(!save.sound||!this.ensure())return;
     const st=this.style(),t0=this.ctx.currentTime,len=Math.max(0.12,dur||0.7);
     const buf=this.ctx.createBuffer(1,this.ctx.sampleRate*len,this.ctx.sampleRate);
-    const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+    const d=buf.getChannelData(0);let lp=0;for(let i=0;i<d.length;i++){lp+=0.14*((Math.random()*2-1)-lp);d[i]=lp*2.6*Math.sin(Math.PI*i/d.length);} /* 粉红化: 风声是气流不是嘶声 */
     const src=this.ctx.createBufferSource();src.buffer=buf;
-    const f=this.ctx.createBiquadFilter();f.type="bandpass";f.Q.value=st.whooshQ||1.1;
-    f.frequency.setValueAtTime(Math.min(st.whooshLo||420,700),t0);f.frequency.exponentialRampToValueAtTime(Math.min(st.whooshHi||1700,2100),t0+len*0.75);
+    const f=this.ctx.createBiquadFilter();f.type="bandpass";f.Q.value=Math.min(st.whooshQ||0.7,0.8);
+    f.frequency.setValueAtTime(Math.min(st.whooshLo||300,420),t0);f.frequency.exponentialRampToValueAtTime(Math.min(st.whooshHi||800,900),t0+len*0.75); /* 扫频封顶900Hz, 不进敏感区 */
     const g=this.ctx.createGain();g.gain.setValueAtTime(0,t0);
-    g.gain.linearRampToValueAtTime((vol||0.07)*0.62,t0+len*0.4);
+    g.gain.linearRampToValueAtTime((vol||0.05)*0.4,t0+len*0.4);
     g.gain.exponentialRampToValueAtTime(0.0001,t0+len);
     src.connect(f);f.connect(g);g.connect(this.master);g.connect(this.verb);src.start(t0); },
   /* 每套视觉风格一套专属声音: 音阶/波形/滤波/抽轨滑音/风声/BGM和弦与乐器全不同。
      默认跟随风格(soundFollow), 意见墙可手动锁定旧四种。 */
-  styles:{star:{name:"星尘",wave:"sine",fc:0,scale:[523,587,659,784,880,1046,1175,1318]},
-    guqin:{name:"古琴",wave:"triangle",fc:1600,scale:[392,440,523,587,659,784,880,1046],overtone:1},
-    arcade:{name:"街机",wave:"square",fc:3200,scale:[523,659,784,1046,1318,1568,2093,2637],vol:0.5},
-    rain:{name:"雨夜",wave:"sine",fc:900,scale:[349,392,440,523,587,659,784,880],whooshVol:1.5}},
+  styles:{star:{name:"星尘",wave:"sine",fc:0,scale:[330,370,415,494,554,659,740,831]},
+    guqin:{name:"古琴",wave:"triangle",fc:1400,scale:[262,294,330,392,440,523,587,659],overtone:1},
+    arcade:{name:"街机",wave:"square",fc:2200,scale:[330,415,494,659,740,831,880,880],vol:0.55},
+    rain:{name:"雨夜",wave:"sine",fc:900,scale:[262,294,330,392,440,494,587,659],whooshVol:1.3}},
   themeAudio:{
-    classic:{name:"暗金钢琴",wave:"sine",fc:0,scale:[523,587,659,784,880,1046,1175,1318],
+    classic:{name:"暗金钢琴",wave:"sine",fc:0,scale:[330,370,415,494,554,659,740,831],
       chords:[[130.8,261.6,329.6,392,493.9],[110,220,261.6,329.6,392],[87.3,174.6,220,261.6,329.6],[98,196,246.9,293.7,392]],
-      bgm:{gap:[9000,4500],notes:[3,5],step:[0.95,0.85],bass:0.05,vol:0.045,decay:3.6,harm:[[1,1],[2,0.32],[3,0.1]],fc:1800}},
-    neon:{name:"霓虹电子",wave:"sawtooth",fc:4200,vol:0.42,slide:2.6,whooshLo:900,whooshHi:5200,whooshQ:2.2,
-      scale:[440,523,587,659,784,880,1046,1318],
+      bgm:{gap:[9000,4500],notes:[3,5],step:[0.95,0.85],bass:0.04,vol:0.034,decay:3.2,harm:[[1,1],[2,0.32],[3,0.1]],fc:1800}},
+    neon:{name:"霓虹电子",wave:"sawtooth",fc:2400,vol:0.5,slide:1.19,whooshLo:420,whooshHi:900,whooshQ:0.8,
+      scale:[294,330,370,415,494,554,659,740],
       chords:[[110,220,261.6,329.6,440],[87.3,174.6,220,261.6,349.2],[98,196,246.9,293.7,392],[82.4,164.8,196,246.9,329.6]],
-      bgm:{gap:[5200,2200],notes:[5,8],step:[0.42,0.22],bass:0.055,vol:0.03,decay:1.4,harm:[[1,1],[2,0.18]],fc:3200,wave:"square"}},
-    ink:{name:"水墨古琴",wave:"triangle",fc:1300,overtone:1,slide:1.35,whooshLo:260,whooshHi:1100,whooshQ:0.7,whooshVol:0.8,
-      scale:[392,440,523,587,659,784,880,1046],
+      bgm:{gap:[5600,2400],notes:[4,7],step:[0.46,0.24],bass:0.04,vol:0.024,decay:1.6,harm:[[1,1],[2,0.14]],fc:1500}},
+    ink:{name:"水墨古琴",wave:"triangle",fc:1200,overtone:1,slide:1.12,whooshLo:220,whooshHi:650,whooshQ:0.6,whooshVol:0.8,
+      scale:[262,294,330,392,440,523,587,659],
       chords:[[98,196,246.9,293.7,392],[87.3,174.6,220,261.6,349.2],[110,220,261.6,329.6,440],[73.4,146.8,196,246.9,293.7]],
-      bgm:{gap:[12000,6000],notes:[2,4],step:[1.5,1.2],bass:0.045,vol:0.04,decay:5.2,harm:[[1,1],[2,0.42],[3,0.16],[4,0.06]],fc:1200}},
-    aurora:{name:"极光玻璃",wave:"sine",fc:0,overtone:2,slide:2.2,whooshLo:700,whooshHi:4200,whooshQ:0.8,whooshVol:0.85,
-      scale:[587,659,784,880,987,1175,1318,1568],
+      bgm:{gap:[12000,6000],notes:[2,4],step:[1.5,1.2],bass:0.036,vol:0.03,decay:4.6,harm:[[1,1],[2,0.3],[3,0.09]],fc:1100}},
+    aurora:{name:"极光玻璃",wave:"sine",fc:0,overtone:1,slide:1.19,whooshLo:360,whooshHi:850,whooshQ:0.7,whooshVol:0.8,
+      scale:[370,415,494,554,622,740,831,880],
       chords:[[146.8,293.7,370,440,554.4],[130.8,261.6,329.6,392,493.9],[110,220,277.2,329.6,440],[98,196,246.9,293.7,370]],
-      bgm:{gap:[10000,5000],notes:[3,5],step:[1.25,0.9],bass:0.04,vol:0.036,decay:5.8,harm:[[1,1],[2,0.5],[3,0.22],[5,0.07]],fc:2600}},
-    sakura:{name:"樱夜八音盒",wave:"sine",fc:2400,slide:1.7,whooshLo:400,whooshHi:1800,whooshQ:0.9,whooshVol:0.75,
-      scale:[587,622,784,880,932,1175,1245,1568],
+      bgm:{gap:[10000,5000],notes:[3,5],step:[1.25,0.9],bass:0.032,vol:0.028,decay:5.0,harm:[[1,1],[2,0.3],[3,0.1]],fc:1700}},
+    sakura:{name:"樱夜八音盒",wave:"sine",fc:2000,slide:1.15,whooshLo:300,whooshHi:750,whooshQ:0.7,whooshVol:0.75,
+      scale:[370,392,494,554,587,740,784,880],
       chords:[[146.8,293.7,370,440,587.3],[130.8,261.6,311.1,392,523.3],[110,220,261.6,349.2,440],[98,196,233.1,293.7,392]],
-      bgm:{gap:[8000,4000],notes:[3,6],step:[0.8,0.6],bass:0.038,vol:0.034,decay:2.6,harm:[[1,1],[3,0.28],[5,0.08]],fc:3000}},
-    royal:{name:"紫金竖琴",wave:"triangle",fc:2600,overtone:1,slide:2.0,whooshLo:600,whooshHi:3400,whooshQ:1.4,
-      scale:[523,659,784,1046,1175,1318,1568,2093],
+      bgm:{gap:[8000,4000],notes:[3,6],step:[0.8,0.6],bass:0.03,vol:0.027,decay:2.4,harm:[[1,1],[3,0.16]],fc:1800}},
+    royal:{name:"紫金竖琴",wave:"triangle",fc:2100,overtone:1,slide:1.19,whooshLo:340,whooshHi:820,whooshQ:0.8,
+      scale:[330,415,494,659,740,831,880,880],
       chords:[[130.8,261.6,329.6,392,523.3],[98,196,246.9,293.7,392],[110,220,261.6,329.6,440],[87.3,174.6,220,261.6,349.2]],
-      bgm:{gap:[7500,3500],notes:[4,7],step:[0.7,0.5],bass:0.055,vol:0.04,decay:3.4,harm:[[1,1],[2,0.36],[3,0.14]],fc:2200}}},
+      bgm:{gap:[7500,3500],notes:[4,7],step:[0.7,0.5],bass:0.042,vol:0.031,decay:3.0,harm:[[1,1],[2,0.36],[3,0.14]],fc:2200}}},
   style(){ if(save.soundFollow!==false&&typeof THEME!=="undefined"&&this.themeAudio[THEME.id])return this.themeAudio[THEME.id];
     return this.styles[save.soundStyle]||this.styles.star; },
   note(i){const sc=this.style().scale;return sc[Math.max(0,Math.min(sc.length-1,i))];},
@@ -1087,27 +1089,27 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
     setTimeout(()=>this.play("ach"),420); },
   play(name,opt){ this.events.push(name); if(!save.sound)return; this.resume();
     const combo=(opt&&opt.combo)||1,st=this.style(),w=st.wave,fc=st.fc||0;
-    const hum=1+(Math.random()-0.5)*0.006; /* 人性化微偏, 不机械重复 */
+    const hum=1+(Math.random()-0.5)*0.009; /* ±8音分微偏, 防机械重复疲劳 */ /* 人性化微偏, 不机械重复 */
     if(name==="pull"){const base=this.note(Math.min(combo,6))*hum;
-      this.tone(base,Math.max(0.4,(opt&&opt.dur||700)/1000*0.85),w,0.13*(st.vol||1),base*1.19,0,fc);
-      if(st.overtone)this.tone(base*2,0.5,"sine",0.028*st.overtone,base*2.19,0.04,fc);
-      this.whoosh((opt&&opt.dur||700)/1000,(0.06*(st.whooshVol||1))+Math.min(combo,6)*0.008);}
-    else if(name==="star")this.tone(this.note(7)*hum,0.35,w,0.1,null,0.16,fc);
-    else if(name==="wrong"){this.tone(160,0.18,"triangle",0.2,90,0,fc);}
-    else if(name==="click")this.tone(660*hum,0.09,"triangle",0.045*((opt&&opt.vol)||1),null,0,2200);
-    else if(name==="win")[0,2,4,5,7].forEach((n,i)=>this.tone(this.note(n),0.55,w,0.12*(st.vol||1),null,i*0.11,fc));
-    else if(name==="fail")[2,1,0].forEach((n,i)=>this.tone(this.note(n)/2,0.45,"triangle",0.13,null,i*0.15,fc));
-    else if(name==="chain")[4,5,6,7].forEach((n,i)=>this.tone(this.note(n)*hum,0.32,w,0.09,null,i*0.06,fc));
-    else if(name==="last"){this.tone(this.note(2),0.5,w,0.12,this.note(4),0,fc);this.tone(this.note(7),0.6,w,0.08,null,0.18,fc);}
-    else if(name==="heart"){this.tone(58,0.16,"sine",0.22,44);this.tone(52,0.14,"sine",0.16,40,0.19);}
-    else if(name==="exit"){const b=this.note(5+Math.min(combo,2))*hum;this.tone(b,0.26,w,0.08,b*0.34,0,fc);this.tone(b*1.5,0.22,w,0.035,b*1.78,0.03,fc);this.whoosh(0.28,0.04);}
-    else if(name==="tick")this.tone(this.note(6),0.06,w,0.06,null,0,fc);
-    else if(name==="ach")[5,6,7].forEach((n,i)=>this.tone(this.note(n),0.45,w,0.1,null,i*0.09,fc));
+      this.tone(base,Math.max(0.4,(opt&&opt.dur||700)/1000*0.85),w,0.09*(st.vol||1),base*1.12,0,fc);
+      if(st.overtone)this.tone(Math.min(base*2,880),0.5,"sine",0.012*st.overtone,null,0.04,fc);
+      this.whoosh((opt&&opt.dur||700)/1000,(0.04*(st.whooshVol||1))+Math.min(combo,6)*0.005);}
+    else if(name==="star")this.tone(this.note(7)*hum,0.35,w,0.07,null,0.16,fc);
+    else if(name==="wrong"){this.tone(220,0.22,"triangle",0.07,196,0,fc);} /* 错误是提醒不是惩罚: 柔和下行小二度 */
+    else if(name==="click")this.tone(494*hum,0.09,"triangle",0.032*((opt&&opt.vol)||1),null,0,1600);
+    else if(name==="win")[0,2,4,5,7].forEach((n,i)=>this.tone(this.note(n),0.55,w,0.085*(st.vol||1),null,i*0.12,fc));
+    else if(name==="fail")[2,1,0].forEach((n,i)=>this.tone(Math.max(196,this.note(n)*0.75),0.45,"triangle",0.08,null,i*0.16,fc));
+    else if(name==="chain")[4,5,6,7].forEach((n,i)=>this.tone(this.note(n)*hum,0.32,w,0.065,null,i*0.07,fc));
+    else if(name==="last"){this.tone(this.note(2),0.5,w,0.085,this.note(3),0,fc);this.tone(this.note(6),0.6,w,0.06,null,0.18,fc);}
+    else if(name==="heart"){this.tone(131,0.16,"sine",0.09,110);this.tone(117,0.14,"sine",0.07,98,0.19);} /* 手机喇叭放得出的低音, 不轰 */
+    else if(name==="exit"){const b=this.note(4+Math.min(combo,2))*hum;this.tone(b,0.26,w,0.06,b*0.84,0,fc);this.tone(Math.min(b*1.25,880),0.22,w,0.025,null,0.03,fc);this.whoosh(0.28,0.03);}
+    else if(name==="tick")this.tone(this.note(3),0.06,w,0.035,null,0,fc);
+    else if(name==="ach")[5,6,7].forEach((n,i)=>this.tone(this.note(n),0.45,w,0.07,null,i*0.1,fc));
     else if(name==="surprise"){/* 星流时刻: 五声音阶一气呵成上行+泛音 */
-      [0,1,2,3,4,5,6,7].forEach((n,i)=>this.tone(this.note(n),0.6,w,0.1,null,i*0.07,fc));
-      this.tone(this.note(7)*2,0.9,"sine",0.05,null,0.55,fc);}
-    else if(name==="comeback"){this.tone(this.note(0),0.4,w,0.12,this.note(2),0,fc);
-      this.tone(this.note(4),0.6,w,0.12,this.note(5),0.16,fc);}
+      [0,1,2,3,4,5,6,7].forEach((n,i)=>this.tone(this.note(n),0.6,w,0.07,null,i*0.08,fc));
+      this.tone(this.note(7),0.9,"sine",0.04,null,0.6,fc);}
+    else if(name==="comeback"){this.tone(this.note(0),0.4,w,0.085,this.note(1),0,fc);
+      this.tone(this.note(3),0.6,w,0.085,this.note(4),0.16,fc);}
   },
   /* BGM: 安静舒缓的稀疏钢琴短句。绝无常开振荡器长鸣(旧版=微波炉嗡嗡):
      一句几个音自然衰减完, 句间留 4-8 秒真静默, 音量压到音效之下。 */
@@ -1116,8 +1118,8 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
     const t0=this.ctx.currentTime+(delay||0);
     b.harm.forEach(([m,a])=>{
       const o=this.ctx.createOscillator(),g=this.ctx.createGain(),f=this.ctx.createBiquadFilter();
-      o.type=b.wave||"sine";o.frequency.value=freq*m;
-      f.type="lowpass";f.frequency.value=b.fc||1800;
+      o.type="sine";o.frequency.value=Math.min(freq,880)*m;
+      f.type="lowpass";f.frequency.value=Math.min(b.fc||1600,1800,Math.max(900,Math.min(freq,880)*3));
       g.gain.setValueAtTime(0,t0);
       g.gain.linearRampToValueAtTime(vol*a,t0+0.02);
       g.gain.exponentialRampToValueAtTime(0.0001,t0+b.decay/m);
@@ -1132,12 +1134,12 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
         const tension=(typeof G!=="undefined"&&G.mode==="endless"&&G.endlessTimeLeft>0&&G.endlessTimeLeft<=12);
         if(!document.hidden&&save.sound){
           const ch=chords[ci%chords.length];ci++;
-          self.pluck(ch[0]*(tension?0.5:1),tension?b.bass*1.3:b.bass,0);
+          self.pluck(ch[0]*2,tension?b.bass*1.25:b.bass,0); /* 根音抬八度: 手机喇叭放得出, 不沉底轰鸣 */
           const n=b.notes[0]+Math.floor(Math.random()*(b.notes[1]-b.notes[0]+1));
           let t=0.9+Math.random()*0.7,last=-1;
           for(let i=0;i<n;i++){ let idx=1+Math.floor(Math.random()*(ch.length-1));
             if(idx===last)idx=1+(idx%(ch.length-1)); last=idx;
-            self.pluck(ch[idx]*(Math.random()<0.18?2:1),b.vol*(0.85+Math.random()*0.45),t);
+            self.pluck(ch[idx],b.vol*(0.85+Math.random()*0.35),t); /* 不再随机飙八度 */
             t+=(tension?b.step[0]*0.55:b.step[0])+Math.random()*(tension?b.step[1]*0.4:b.step[1]); }
         }
         self.padNodes.timer=setTimeout(phrase,tension?3600+Math.random()*1400:b.gap[0]+Math.random()*b.gap[1]); };
@@ -1145,7 +1147,7 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
     } else if(this.padNodes){ const p=this.padNodes;this.padNodes=null;
       try{clearTimeout(p.timer);}catch(e){} } },
   setSound(on){ save.sound=on;persist();
-    if(this.master)this.master.gain.value=on?0.72:0;
+    if(this.master)this.master.gain.value=on?0.55:0;
     if(on){this.resume();this.pad(true);}else this.pad(false);
     syncSoundBtns(); }
 };
