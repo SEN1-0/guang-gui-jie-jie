@@ -729,7 +729,7 @@ function refreshThemes(){
       +'<div class="tm">♪ '+(AudioSys.themeAudio[t.id]?AudioSys.themeAudio[t.id].name:"")+' · '+(on?"使用中 ✓":un?"点选换上":"🔒 通关第 "+t.unlock+" 关解锁")+'</div>';
     card.onclick=()=>{
       if(!un){AudioSys.play("wrong");$("themeProg").textContent="「"+t.name+"」还差 "+(t.unlock-mc)+" 关：通关第 "+t.unlock+" 关就解锁。";return;}
-      applyTheme(t.id,true);AudioSys.play("ach");refreshThemes();};
+      applyTheme(t.id,true);refreshThemes();}; /* 试听由 applyTheme 内 preview 负责, 不再叠一记 ach */
     g.appendChild(card);});
 }
 
@@ -999,7 +999,7 @@ function genLevel(lv,seedSalt,cfgOverride){
   return null;
 }
 /* ============ 音效（WebAudio 合成） ============ */
-const AudioSys={ctx:null,master:null,padNodes:null,events:[],
+const AudioSys={ctx:null,master:null,padNodes:null,events:[],voices:[],lastPlay:{},recent:[],previewTimers:[],clickAlt:0,_duck:1,
   ensure(){ if(this.ctx)return true;
     try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
       this.ctx=new AC();
@@ -1009,48 +1009,68 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
       this.comp.attack.value=0.01;this.comp.release.value=0.3;
       this.master=this.ctx.createGain();this.master.gain.value=save.sound?0.55:0; /* 舒适音量: 频繁音效宁轻勿响, 防听觉疲劳 */
       this.master.connect(this.comp);this.comp.connect(this.ctx.destination);
-      const irLen=Math.floor(this.ctx.sampleRate*1.4),ir=this.ctx.createBuffer(2,irLen,this.ctx.sampleRate);
+      const irLen=Math.floor(this.ctx.sampleRate*0.9),ir=this.ctx.createBuffer(2,irLen,this.ctx.sampleRate);
       for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;
         for(let i=0;i<irLen;i++){lp+=0.16*((Math.random()*2-1)-lp);d[i]=lp*2.4*Math.pow(1-i/irLen,2.8);}} /* 混响脉冲先低通: 暖空间, 不带嘶声 */
       this.verb=this.ctx.createConvolver();this.verb.buffer=ir;
-      this.verbGain=this.ctx.createGain();this.verbGain.gain.value=0.18;
+      this.verbGain=this.ctx.createGain();this.verbGain.gain.value=0.12;
       this.verb.connect(this.verbGain);this.verbGain.connect(this.master);
       return true;}catch(e){return false;} },
   resume(){if(this.ensure()&&this.ctx.state==="suspended")this.ctx.resume();},
-  tone(freq,dur,type,vol,slideTo,delay,fc){ if(!save.sound)return; if(!this.ensure())return;
+  /* 声部管理(治连点嗡嗡): 旧版每次抽轨叠主音+泛音+风声+星音+连锁+出界,
+     全是 0.3-1.4 秒长衰减正弦且满混响, 连点=几十个音尾巴糊成持续"嗡——"。
+     现在: 同类声部有上限, 新音来旧音 25ms 淡出退场; 全局上限防爆;
+     频繁音短衰减干声, 混响只给庆祝类稀疏音。 */
+  _fadeVoice(v){ if(!v||v.dead)return; v.dead=true; const t=this.ctx.currentTime;
+    try{v.out.gain.cancelScheduledValues(t);v.out.gain.setValueAtTime(v.out.gain.value,t);
+      v.out.gain.linearRampToValueAtTime(0.0001,t+0.025);}catch(e){}
+    (v.oscs||[]).forEach(o=>{try{o.stop(t+0.05);}catch(e){}}); },
+  _register(group,maxV,out,oscs,stopAt){ const now=this.ctx.currentTime;
+    this.voices=this.voices.filter(v=>!v.dead&&v.stopAt>now);
+    if(group){ const same=this.voices.filter(v=>v.group===group);
+      while(same.length>=(maxV||1))this._fadeVoice(same.shift()); }
+    while(this.voices.length>=12)this._fadeVoice(this.voices[0]);
+    const v={group:group||"",out,oscs,stopAt,dead:false}; this.voices.push(v); return v; },
+  tone(freq,dur,type,vol,slideTo,delay,fc,opt){ if(!save.sound)return; if(!this.ensure())return; opt=opt||{};
     /* 舒适音域(学人耳): 人耳最敏感 2-5kHz(耳道共振), 基频留在 220-880Hz 暖区,
        泛音陡衰减且只到 3 次, 低通随基频走(≤2.8kHz)不往敏感区堆能量;
        12ms 软起音无咔哒, 衰减收短防连点叠糊。wave 只决定亮度。 */
     freq=Math.max(110,Math.min(880,freq)); /* 基频硬钳舒适区, 任何调用都不刺耳 */
     const t0=this.ctx.currentTime+(delay||0);
     const bright=type==="sawtooth"?0.34:type==="square"?0.28:type==="triangle"?0.22:0.17;
-    const dec=Math.max(0.3,Math.min(1.4,(dur||0.5)*1.4));
+    const dec=opt.dec||Math.max(0.12,Math.min(0.85,(dur||0.5)*1.05)); /* 短拨弦衰减, 不再长鸣 */
     const ratio=slideTo?Math.max(0.84,Math.min(1.19,slideTo/freq)):1;
     const out=this.ctx.createGain();out.gain.value=1;
     const f=this.ctx.createBiquadFilter();f.type="lowpass";
     f.frequency.value=Math.min(fc||3200,3200,Math.max(1300,freq*3.6));f.Q.value=0.3;
-    out.connect(f);f.connect(this.master);f.connect(this.verb);
+    out.connect(f);f.connect(this.master);
+    const verbAmt=opt.verb==null?0.22:opt.verb;
+    if(verbAmt>0){const send=this.ctx.createGain();send.gain.value=verbAmt;f.connect(send);send.connect(this.verb);}
+    const oscs=[];
     [[1,1],[2,bright],[3,bright*0.32]].forEach(([m,a])=>{
       const o=this.ctx.createOscillator(),g=this.ctx.createGain();
       o.type="sine";o.frequency.setValueAtTime(freq*m,t0);
       if(ratio!==1)o.frequency.exponentialRampToValueAtTime(freq*m*ratio,t0+Math.min(0.3,dec*0.4));
-      const peak=(vol||0.1)*a;
+      const peak=(vol||0.1)*a*(this._duck||1);
       g.gain.setValueAtTime(0,t0);
-      g.gain.linearRampToValueAtTime(peak,t0+0.012);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0001,peak*0.32),t0+dec*0.28/m);
+      g.gain.linearRampToValueAtTime(peak,t0+0.008);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0001,peak*0.16),t0+dec*0.32/m);
       g.gain.exponentialRampToValueAtTime(0.0001,t0+dec/m);
-      o.connect(g);g.connect(out);o.start(t0);o.stop(t0+dec/m+0.05);}); },
+      o.connect(g);g.connect(out);o.start(t0);o.stop(t0+dec/m+0.05);oscs.push(o);});
+    this._register(opt.group,opt.maxV,out,oscs,t0+dec+0.1); },
   whoosh(dur,vol){ if(!save.sound||!this.ensure())return;
-    const st=this.style(),t0=this.ctx.currentTime,len=Math.max(0.12,dur||0.7);
+    const st=this.style(),t0=this.ctx.currentTime,len=Math.min(0.42,Math.max(0.1,dur||0.35)); /* 风声短促, 不拖尾糊成嗡 */
     const buf=this.ctx.createBuffer(1,this.ctx.sampleRate*len,this.ctx.sampleRate);
     const d=buf.getChannelData(0);let lp=0;for(let i=0;i<d.length;i++){lp+=0.14*((Math.random()*2-1)-lp);d[i]=lp*2.6*Math.sin(Math.PI*i/d.length);} /* 粉红化: 风声是气流不是嘶声 */
     const src=this.ctx.createBufferSource();src.buffer=buf;
     const f=this.ctx.createBiquadFilter();f.type="bandpass";f.Q.value=Math.min(st.whooshQ||0.7,0.8);
     f.frequency.setValueAtTime(Math.min(st.whooshLo||300,420),t0);f.frequency.exponentialRampToValueAtTime(Math.min(st.whooshHi||800,900),t0+len*0.75); /* 扫频封顶900Hz, 不进敏感区 */
     const g=this.ctx.createGain();g.gain.setValueAtTime(0,t0);
-    g.gain.linearRampToValueAtTime((vol||0.05)*0.4,t0+len*0.4);
+    g.gain.linearRampToValueAtTime((vol||0.05)*0.4*(this._duck||1),t0+len*0.35);
     g.gain.exponentialRampToValueAtTime(0.0001,t0+len);
-    src.connect(f);f.connect(g);g.connect(this.master);g.connect(this.verb);src.start(t0); },
+    const out=this.ctx.createGain();out.gain.value=1;
+    src.connect(f);f.connect(g);g.connect(out);out.connect(this.master);src.start(t0);
+    this._register("whoosh",1,out,[src],t0+len+0.05); },
   /* 每套视觉风格一套专属声音: 音阶/波形/滤波/抽轨滑音/风声/BGM和弦与乐器全不同。
      默认跟随风格(soundFollow), 意见墙可手动锁定旧四种。 */
   styles:{star:{name:"星尘",wave:"sine",fc:0,scale:[330,370,415,494,554,659,740,831]},
@@ -1085,31 +1105,41 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
     return this.styles[save.soundStyle]||this.styles.star; },
   note(i){const sc=this.style().scale;return sc[Math.max(0,Math.min(sc.length-1,i))];},
   preview(){ if(!save.sound)return; this.resume();
-    this.play("pull",{combo:3,dur:600});setTimeout(()=>this.play("star"),200);
-    setTimeout(()=>this.play("ach"),420); },
+    /* 连点风格卡时取消上一次试听, 不叠三连音糊成嗡 */
+    this.previewTimers.forEach(clearTimeout);this.previewTimers=[];
+    this.play("pull",{combo:3,dur:600});
+    this.previewTimers.push(setTimeout(()=>this.play("ach"),260)); },
   play(name,opt){ this.events.push(name); if(!save.sound)return; this.resume();
+    const nowMs=performance.now();
+    const minGap={click:80,tick:120,wrong:160}[name]||0;
+    if(minGap&&nowMs-(this.lastPlay[name]||0)<minGap)return; /* 同音太密直接跳过, 视觉反馈还在 */
+    this.lastPlay[name]=nowMs;
+    this.recent=this.recent.filter(t=>nowMs-t<1000);this.recent.push(nowMs);
+    this._duck=1/Math.sqrt(1+Math.max(0,this.recent.length-2)*0.6); /* 点得越密, 每下越轻, 总响度不叠加 */
     const combo=(opt&&opt.combo)||1,st=this.style(),w=st.wave,fc=st.fc||0;
     const hum=1+(Math.random()-0.5)*0.009; /* ±8音分微偏, 防机械重复疲劳 */ /* 人性化微偏, 不机械重复 */
     if(name==="pull"){const base=this.note(Math.min(combo,6))*hum;
-      this.tone(base,Math.max(0.4,(opt&&opt.dur||700)/1000*0.85),w,0.09*(st.vol||1),base*1.12,0,fc);
-      if(st.overtone)this.tone(Math.min(base*2,880),0.5,"sine",0.012*st.overtone,null,0.04,fc);
-      this.whoosh((opt&&opt.dur||700)/1000,(0.04*(st.whooshVol||1))+Math.min(combo,6)*0.005);}
-    else if(name==="star")this.tone(this.note(7)*hum,0.35,w,0.07,null,0.16,fc);
-    else if(name==="wrong"){this.tone(220,0.22,"triangle",0.07,196,0,fc);} /* 错误是提醒不是惩罚: 柔和下行小二度 */
-    else if(name==="click")this.tone(494*hum,0.09,"triangle",0.032*((opt&&opt.vol)||1),null,0,1600);
-    else if(name==="win")[0,2,4,5,7].forEach((n,i)=>this.tone(this.note(n),0.55,w,0.085*(st.vol||1),null,i*0.12,fc));
-    else if(name==="fail")[2,1,0].forEach((n,i)=>this.tone(Math.max(196,this.note(n)*0.75),0.45,"triangle",0.08,null,i*0.16,fc));
-    else if(name==="chain")[4,5,6,7].forEach((n,i)=>this.tone(this.note(n)*hum,0.32,w,0.065,null,i*0.07,fc));
-    else if(name==="last"){this.tone(this.note(2),0.5,w,0.085,this.note(3),0,fc);this.tone(this.note(6),0.6,w,0.06,null,0.18,fc);}
-    else if(name==="heart"){this.tone(131,0.16,"sine",0.09,110);this.tone(117,0.14,"sine",0.07,98,0.19);} /* 手机喇叭放得出的低音, 不轰 */
-    else if(name==="exit"){const b=this.note(4+Math.min(combo,2))*hum;this.tone(b,0.26,w,0.06,b*0.84,0,fc);this.tone(Math.min(b*1.25,880),0.22,w,0.025,null,0.03,fc);this.whoosh(0.28,0.03);}
-    else if(name==="tick")this.tone(this.note(3),0.06,w,0.035,null,0,fc);
-    else if(name==="ach")[5,6,7].forEach((n,i)=>this.tone(this.note(n),0.45,w,0.07,null,i*0.1,fc));
+      /* 短拨弦一记 + 一缕短风声: 爽感在起音, 不靠长尾巴; 连抽时上一记自动退场 */
+      this.tone(base,0.32,w,0.075*(st.vol||1),base*1.06,0,fc,{group:"pull",dec:0.34,verb:0.05});
+      if(st.overtone)this.tone(Math.min(base*2,880),0.2,"sine",0.006*st.overtone,null,0.03,fc,{group:"pullTop",dec:0.2,verb:0});
+      this.whoosh(Math.min(0.36,(opt&&opt.dur||700)/1000*0.45),(0.022*(st.whooshVol||1))+Math.min(combo,6)*0.002);}
+    else if(name==="star")this.tone(this.note(7)*hum,0.26,w,0.04,null,0.1,fc,{group:"star",dec:0.28,verb:0.08});
+    else if(name==="wrong"){this.tone(220,0.22,"triangle",0.055,196,0,fc,{group:"wrong",dec:0.28,verb:0});} /* 错误是提醒不是惩罚: 柔和下行小二度 */
+    else if(name==="click"){this.clickAlt^=1; /* 木质短 tick, 两音交替防同音长鸣 */
+      this.tone((this.clickAlt?392:440)*hum,0.07,"triangle",0.026*((opt&&opt.vol)||1),null,0,1400,{group:"click",dec:0.08,verb:0});}
+    else if(name==="win")[0,2,4,5,7].forEach((n,i)=>this.tone(this.note(n),0.5,w,0.075*(st.vol||1),null,i*0.12,fc,{group:"win",maxV:5,dec:0.6,verb:0.4}));
+    else if(name==="fail")[2,1,0].forEach((n,i)=>this.tone(Math.max(196,this.note(n)*0.75),0.4,"triangle",0.07,null,i*0.16,fc,{group:"fail",maxV:3,dec:0.45,verb:0.15}));
+    else if(name==="chain")[4,5,6,7].forEach((n,i)=>this.tone(this.note(n)*hum,0.24,w,0.042,null,i*0.06,fc,{group:"chain",maxV:4,dec:0.26,verb:0.06}));
+    else if(name==="last"){this.tone(this.note(2),0.4,w,0.07,this.note(3),0,fc,{group:"last",maxV:2,dec:0.42,verb:0.15});this.tone(this.note(6),0.45,w,0.05,null,0.18,fc,{group:"last",maxV:2,dec:0.45,verb:0.15});}
+    else if(name==="heart"){this.tone(131,0.14,"sine",0.08,110,0,0,{group:"heart",maxV:2,dec:0.18,verb:0});this.tone(117,0.12,"sine",0.06,98,0.19,0,{group:"heart",maxV:2,dec:0.16,verb:0});} /* 手机喇叭放得出的低音, 不轰 */
+    else if(name==="exit"){const b=this.note(4+Math.min(combo,2))*hum;this.tone(b,0.2,w,0.04,b*0.88,0,fc,{group:"exit",maxV:2,dec:0.24,verb:0.04});this.tone(Math.min(b*1.25,880),0.16,w,0.015,null,0.03,fc,{group:"exit",maxV:2,dec:0.18,verb:0});this.whoosh(0.18,0.014);}
+    else if(name==="tick")this.tone(this.note(3),0.07,w,0.026,null,0,fc,{group:"tick",dec:0.09,verb:0});
+    else if(name==="ach")[5,6,7].forEach((n,i)=>this.tone(this.note(n),0.4,w,0.06,null,i*0.1,fc,{group:"ach",maxV:3,dec:0.45,verb:0.3}));
     else if(name==="surprise"){/* 星流时刻: 五声音阶一气呵成上行+泛音 */
-      [0,1,2,3,4,5,6,7].forEach((n,i)=>this.tone(this.note(n),0.6,w,0.07,null,i*0.08,fc));
-      this.tone(this.note(7),0.9,"sine",0.04,null,0.6,fc);}
-    else if(name==="comeback"){this.tone(this.note(0),0.4,w,0.085,this.note(1),0,fc);
-      this.tone(this.note(3),0.6,w,0.085,this.note(4),0.16,fc);}
+      [0,1,2,3,4,5,6,7].forEach((n,i)=>this.tone(this.note(n),0.45,w,0.058,null,i*0.08,fc,{group:"surprise",maxV:8,dec:0.5,verb:0.35}));
+      this.tone(this.note(7),0.7,"sine",0.034,null,0.6,fc,{group:"surprise",maxV:8,dec:0.7,verb:0.4});}
+    else if(name==="comeback"){this.tone(this.note(0),0.35,w,0.07,this.note(1),0,fc,{group:"comeback",maxV:2,dec:0.4,verb:0.2});
+      this.tone(this.note(3),0.5,w,0.07,this.note(4),0.16,fc,{group:"comeback",maxV:2,dec:0.55,verb:0.2});}
   },
   /* BGM: 安静舒缓的稀疏钢琴短句。绝无常开振荡器长鸣(旧版=微波炉嗡嗡):
      一句几个音自然衰减完, 句间留 4-8 秒真静默, 音量压到音效之下。 */
@@ -1123,8 +1153,11 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
       g.gain.setValueAtTime(0,t0);
       g.gain.linearRampToValueAtTime(vol*a,t0+0.02);
       g.gain.exponentialRampToValueAtTime(0.0001,t0+b.decay/m);
-      o.connect(g);g.connect(f);f.connect(this.master);f.connect(this.verb);
-      o.start(t0);o.stop(t0+b.decay/m+0.2);}); },
+      const out=this.ctx.createGain();out.gain.value=1;
+      o.connect(g);g.connect(f);f.connect(out);out.connect(this.master);
+      const send=this.ctx.createGain();send.gain.value=0.3;out.connect(send);send.connect(this.verb);
+      o.start(t0);o.stop(t0+b.decay/m+0.2);
+      this._register("bgm",14,out,[o],t0+b.decay/m+0.25);}); },
   pad(on){ if(on&&save.sound){ if(!this.ensure()||this.padNodes)return; this.resume();
       /* 每风格专属和弦进行+乐器+节奏; 句间真静默, 无常开长鸣 */
       const self=this;let ci=Math.floor(Math.random()*4);
@@ -1145,7 +1178,9 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],
         self.padNodes.timer=setTimeout(phrase,tension?3600+Math.random()*1400:b.gap[0]+Math.random()*b.gap[1]); };
       this.padNodes={timer:setTimeout(phrase,1200)};    /* 进游戏先静 1.2 秒再轻轻起 */
     } else if(this.padNodes){ const p=this.padNodes;this.padNodes=null;
-      try{clearTimeout(p.timer);}catch(e){} } },
+      try{clearTimeout(p.timer);}catch(e){}
+      /* 切风格/关声时旧 BGM 长尾巴一并淡出, 不与新试听叠糊 */
+      if(this.ctx)this.voices.filter(v=>v.group==="bgm").forEach(v=>this._fadeVoice(v)); } },
   setSound(on){ save.sound=on;persist();
     if(this.master)this.master.gain.value=on?0.55:0;
     if(on){this.resume();this.pad(true);}else this.pad(false);
