@@ -1007,7 +1007,7 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],voices:[],lastPlay:
       this.comp=this.ctx.createDynamicsCompressor();
       this.comp.threshold.value=-20;this.comp.knee.value=30;this.comp.ratio.value=3;
       this.comp.attack.value=0.01;this.comp.release.value=0.3;
-      this.master=this.ctx.createGain();this.master.gain.value=save.sound?0.55:0; /* 舒适音量: 频繁音效宁轻勿响, 防听觉疲劳 */
+      this.master=this.ctx.createGain();this.master.gain.value=save.sound?0.5:0; /* 舒适音量: 频繁音效宁轻勿响, 防听觉疲劳 */
       this.master.connect(this.comp);this.comp.connect(this.ctx.destination);
       const irLen=Math.floor(this.ctx.sampleRate*0.9),ir=this.ctx.createBuffer(2,irLen,this.ctx.sampleRate);
       for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;
@@ -1031,14 +1031,28 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],voices:[],lastPlay:
       while(same.length>=(maxV||1))this._fadeVoice(same.shift()); }
     while(this.voices.length>=12)this._fadeVoice(this.voices[0]);
     const v={group:group||"",out,oscs,stopAt,dead:false}; this.voices.push(v); return v; },
+  /* Karplus-Strong 物理拨弦: 噪声激励+反馈延迟线低通, 天然弦乐衰减。
+     纯正弦泛音列再怎么调都是电子嗡鸣; 真弦的泛音随时间自然变暗消失, 这是好听的关键。 */
+  _ksCache:{},
+  _ksBuffer(freq,dec,bright){ const key=Math.round(freq)+"_"+Math.round(dec*10)+"_"+Math.round(bright*100);
+    if(this._ksCache[key])return this._ksCache[key];
+    const sr=this.ctx.sampleRate,len=Math.max(1024,Math.floor(sr*dec)),buf=this.ctx.createBuffer(1,len,sr),d=buf.getChannelData(0);
+    const N=Math.max(2,Math.round(sr/freq));
+    let lp=0;const smooth=1-bright*0.75; /* 激励噪声先低通: 亮度决定拨弦位置感, 不刺 */
+    for(let i=0;i<N;i++){lp+=smooth*((Math.random()*2-1)-lp);d[i]=lp*1.6;}
+    const g=Math.exp(-6.9/(dec*freq)); /* 衰减到 -60dB 的时间=dec */
+    for(let i=N;i<len;i++){const a=d[i-N],b=i-N-1>=0?d[i-N-1]:a;d[i]=g*0.5*(a+b);}
+    /* 尾部 30ms 淡出防咔哒, 峰值归一 */
+    let peak=0;for(let i=0;i<len;i++)peak=Math.max(peak,Math.abs(d[i]));
+    const fade=Math.floor(sr*0.03);
+    for(let i=0;i<len;i++){d[i]/=(peak||1);if(i>len-fade)d[i]*=(len-i)/fade;}
+    if(Object.keys(this._ksCache).length>64)this._ksCache={};
+    this._ksCache[key]=buf;return buf; },
   tone(freq,dur,type,vol,slideTo,delay,fc,opt){ if(!save.sound)return; if(!this.ensure())return; opt=opt||{};
-    /* 舒适音域(学人耳): 人耳最敏感 2-5kHz(耳道共振), 基频留在 220-880Hz 暖区,
-       泛音陡衰减且只到 3 次, 低通随基频走(≤2.8kHz)不往敏感区堆能量;
-       12ms 软起音无咔哒, 衰减收短防连点叠糊。wave 只决定亮度。 */
-    freq=Math.max(110,Math.min(880,freq)); /* 基频硬钳舒适区, 任何调用都不刺耳 */
+    freq=Math.max(110,Math.min(880,freq)); /* 基频硬钳舒适区 */
     const t0=this.ctx.currentTime+(delay||0);
-    const bright=type==="sawtooth"?0.34:type==="square"?0.28:type==="triangle"?0.22:0.17;
-    const dec=opt.dec||Math.max(0.12,Math.min(0.85,(dur||0.5)*1.05)); /* 短拨弦衰减, 不再长鸣 */
+    const bright=type==="sawtooth"?0.55:type==="square"?0.45:type==="triangle"?0.3:0.2;
+    const dec=opt.dec||Math.max(0.12,Math.min(0.85,(dur||0.5)*1.05));
     const ratio=slideTo?Math.max(0.84,Math.min(1.19,slideTo/freq)):1;
     const out=this.ctx.createGain();out.gain.value=1;
     const f=this.ctx.createBiquadFilter();f.type="lowpass";
@@ -1046,18 +1060,15 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],voices:[],lastPlay:
     out.connect(f);f.connect(this.master);
     const verbAmt=opt.verb==null?0.22:opt.verb;
     if(verbAmt>0){const send=this.ctx.createGain();send.gain.value=verbAmt;f.connect(send);send.connect(this.verb);}
-    const oscs=[];
-    [[1,1],[2,bright],[3,bright*0.32]].forEach(([m,a])=>{
-      const o=this.ctx.createOscillator(),g=this.ctx.createGain();
-      o.type="sine";o.frequency.setValueAtTime(freq*m,t0);
-      if(ratio!==1)o.frequency.exponentialRampToValueAtTime(freq*m*ratio,t0+Math.min(0.3,dec*0.4));
-      const peak=(vol||0.1)*a*(this._duck||1);
-      g.gain.setValueAtTime(0,t0);
-      g.gain.linearRampToValueAtTime(peak,t0+0.008);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0001,peak*0.16),t0+dec*0.32/m);
-      g.gain.exponentialRampToValueAtTime(0.0001,t0+dec/m);
-      o.connect(g);g.connect(out);o.start(t0);o.stop(t0+dec/m+0.05);oscs.push(o);});
-    this._register(opt.group,opt.maxV,out,oscs,t0+dec+0.1); },
+    const src=this.ctx.createBufferSource();src.buffer=this._ksBuffer(freq,dec,bright);
+    if(ratio!==1){src.playbackRate.setValueAtTime(1,t0);
+      src.playbackRate.exponentialRampToValueAtTime(ratio,t0+Math.min(0.3,dec*0.4));}
+    const g=this.ctx.createGain();const peak=(vol||0.1)*(this._duck||1)*2.4;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(peak,t0+0.004);
+    g.gain.setValueAtTime(peak,t0+Math.max(0.01,dec-0.04));
+    g.gain.linearRampToValueAtTime(0.0001,t0+dec);
+    src.connect(g);g.connect(out);src.start(t0);src.stop(t0+dec+0.05);
+    this._register(opt.group,opt.maxV,out,[src],t0+dec+0.1); },
   whoosh(dur,vol){ if(!save.sound||!this.ensure())return;
     const st=this.style(),t0=this.ctx.currentTime,len=Math.min(0.42,Math.max(0.1,dur||0.35)); /* 风声短促, 不拖尾糊成嗡 */
     const buf=this.ctx.createBuffer(1,this.ctx.sampleRate*len,this.ctx.sampleRate);
@@ -1122,7 +1133,7 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],voices:[],lastPlay:
       /* 短拨弦一记 + 一缕短风声: 爽感在起音, 不靠长尾巴; 连抽时上一记自动退场 */
       this.tone(base,0.32,w,0.075*(st.vol||1),base*1.06,0,fc,{group:"pull",dec:0.34,verb:0.05});
       if(st.overtone)this.tone(Math.min(base*2,880),0.2,"sine",0.006*st.overtone,null,0.03,fc,{group:"pullTop",dec:0.2,verb:0});
-      this.whoosh(Math.min(0.36,(opt&&opt.dur||700)/1000*0.45),(0.022*(st.whooshVol||1))+Math.min(combo,6)*0.002);}
+      this.whoosh(Math.min(0.3,(opt&&opt.dur||700)/1000*0.4),(0.012*(st.whooshVol||1))+Math.min(combo,6)*0.001);}
     else if(name==="star")this.tone(this.note(7)*hum,0.26,w,0.04,null,0.1,fc,{group:"star",dec:0.28,verb:0.08});
     else if(name==="wrong"){this.tone(220,0.22,"triangle",0.055,196,0,fc,{group:"wrong",dec:0.28,verb:0});} /* 错误是提醒不是惩罚: 柔和下行小二度 */
     else if(name==="click"){this.clickAlt^=1; /* 木质短 tick, 两音交替防同音长鸣 */
@@ -1144,20 +1155,21 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],voices:[],lastPlay:
   /* BGM: 安静舒缓的稀疏钢琴短句。绝无常开振荡器长鸣(旧版=微波炉嗡嗡):
      一句几个音自然衰减完, 句间留 4-8 秒真静默, 音量压到音效之下。 */
   pluck(freq,vol,delay){ if(!save.sound||!this.ensure())return;
-    const b=(this.style().bgm)||{decay:3.6,harm:[[1,1],[2,0.32],[3,0.1]],fc:1800};
+    const b=(this.style().bgm)||{decay:3.6,fc:1800};
     const t0=this.ctx.currentTime+(delay||0);
-    b.harm.forEach(([m,a])=>{
-      const o=this.ctx.createOscillator(),g=this.ctx.createGain(),f=this.ctx.createBiquadFilter();
-      o.type="sine";o.frequency.value=Math.min(freq,880)*m;
-      f.type="lowpass";f.frequency.value=Math.min(b.fc||1600,1800,Math.max(900,Math.min(freq,880)*3));
-      g.gain.setValueAtTime(0,t0);
-      g.gain.linearRampToValueAtTime(vol*a,t0+0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001,t0+b.decay/m);
-      const out=this.ctx.createGain();out.gain.value=1;
-      o.connect(g);g.connect(f);f.connect(out);out.connect(this.master);
-      const send=this.ctx.createGain();send.gain.value=0.3;out.connect(send);send.connect(this.verb);
-      o.start(t0);o.stop(t0+b.decay/m+0.2);
-      this._register("bgm",14,out,[o],t0+b.decay/m+0.25);}); },
+    const dec=Math.min(2.6,b.decay||2.6); /* BGM 拨弦尾巴收短, 句间真静默不糊 */
+    const src=this.ctx.createBufferSource();src.buffer=this._ksBuffer(Math.min(freq,880),dec,0.22);
+    const f=this.ctx.createBiquadFilter();f.type="lowpass";
+    f.frequency.value=Math.min(b.fc||1600,1800,Math.max(900,Math.min(freq,880)*3));
+    const g=this.ctx.createGain();g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(vol*2.4,t0+0.006);
+    g.gain.setValueAtTime(vol*2.4,t0+Math.max(0.01,dec-0.05));
+    g.gain.linearRampToValueAtTime(0.0001,t0+dec);
+    const out=this.ctx.createGain();out.gain.value=1;
+    src.connect(g);g.connect(f);f.connect(out);out.connect(this.master);
+    const send=this.ctx.createGain();send.gain.value=0.25;out.connect(send);send.connect(this.verb);
+    src.start(t0);src.stop(t0+dec+0.05);
+    this._register("bgm",14,out,[src],t0+dec+0.1); },
   pad(on){ if(on&&save.sound){ if(!this.ensure()||this.padNodes)return; this.resume();
       /* 每风格专属和弦进行+乐器+节奏; 句间真静默, 无常开长鸣 */
       const self=this;let ci=Math.floor(Math.random()*4);
@@ -1182,7 +1194,7 @@ const AudioSys={ctx:null,master:null,padNodes:null,events:[],voices:[],lastPlay:
       /* 切风格/关声时旧 BGM 长尾巴一并淡出, 不与新试听叠糊 */
       if(this.ctx)this.voices.filter(v=>v.group==="bgm").forEach(v=>this._fadeVoice(v)); } },
   setSound(on){ save.sound=on;persist();
-    if(this.master)this.master.gain.value=on?0.55:0;
+    if(this.master)this.master.gain.value=on?0.5:0;
     if(on){this.resume();this.pad(true);}else this.pad(false);
     syncSoundBtns(); }
 };
