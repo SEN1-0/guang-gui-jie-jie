@@ -11,9 +11,9 @@
   body{background:#08090D;color:#eef2ff;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
   #app{max-width:430px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:radial-gradient(85% 42% at 88% 4%,rgba(79,163,192,.14),transparent 62%),radial-gradient(80% 46% at 8% 98%,rgba(201,162,39,.12),transparent 64%),linear-gradient(180deg,#12141D 0%,#0D0C11 46%,#0B0A08 100%)}
   /* 右侧/底部是小站安全区: 不放按钮, 但用非交互星轨装饰填构图, 不留死黑 */
-  #app::after{content:"L I G H T   T R A I L";position:absolute;right:16px;top:44%;transform:rotate(90deg) translateX(50%);transform-origin:right center;font-size:9px;letter-spacing:.42em;color:rgba(201,162,39,.34);pointer-events:none;z-index:1;white-space:nowrap}
+  #app::after{content:none}
   #bar{position:relative;z-index:2}
-  #bar::after{content:"找准顺序 · 一根根抽出";position:absolute;left:14px;width:calc(80% - 28px);bottom:calc(7dvh);text-align:center;font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:12px;letter-spacing:.34em;text-indent:.34em;color:rgba(237,230,214,.26);pointer-events:none}
+  #bar::after{content:"找准顺序 · 一根根抽出";position:absolute;left:0;width:100%;bottom:calc(7dvh);text-align:center;font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:12px;letter-spacing:.34em;text-indent:.34em;color:rgba(237,230,214,.26);pointer-events:none}
   /* HUD */
   #hud{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px;width:86%;margin:0 auto}
   #hud .lvl{font-size:17px;font-weight:800;letter-spacing:.5px}
@@ -1441,8 +1441,8 @@ function resize(){
   fx.width=Math.round(view.appW*view.dpr);fx.height=Math.round(view.appH*view.dpr);
   if(G.cfg){
     const topStrip=52;
-    view.cell=Math.min((r.width*0.80-20)/G.cfg.cols,(r.height-topStrip-16)/G.cfg.rows);
-    view.ox=Math.max(6,(r.width*0.80-view.cell*G.cfg.cols)/2);
+    view.cell=Math.min((r.width*0.86-20)/G.cfg.cols,(r.height-topStrip-16)/G.cfg.rows);
+    view.ox=(r.width-view.cell*G.cfg.cols)/2;
     view.oy=topStrip+(r.height-topStrip-view.cell*G.cfg.rows)/2;
   }
 }
@@ -1801,10 +1801,10 @@ function render(now){
   if(G.litT0){const lp=Math.max(0,Math.min(1,(now-G.litT0)/G.litDur));
     lit=G.litFrom+(G.litTo-G.litFrom)*(1-Math.pow(1-lp,3));}
   drawConstellation(ctx,CONSTELLATIONS[G.constIdx],
-    {x:view.w*0.4-34,y:4},68,44,lit,false);
+    {x:view.w/2-70,y:4},68,44,lit,false);
   ctx.fillStyle=THEME.muted;ctx.font="12px sans-serif";ctx.textAlign="center";
-  ctx.fillText("已抽 "+G.removed+" / "+G.tracks.length,view.w*0.4+86,30);
-  {const bw3=Math.min(190,pw*0.55),bx=view.w*0.4-bw3/2,by2=50; /* 抽出进度条 */
+  ctx.fillText("已抽 "+G.removed+" / "+G.tracks.length,view.w/2+34,30);
+  {const bw3=Math.min(190,pw*0.55),bx=view.w/2-bw3/2,by2=50; /* 抽出进度条 */
    ctx.save();ctx.fillStyle="rgba(255,255,255,.08)";
    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by2,bw3,6,3);else ctx.rect(bx,by2,bw3,6);ctx.fill();
    if(lit>0){ctx.fillStyle=THEME.accent;
